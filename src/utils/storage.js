@@ -1,0 +1,120 @@
+export const STORAGE_KEYS = {
+  ATTEMPTS: 'mindbench_attempts_v1',
+  CUSTOM_EXAMS: 'mindbench_custom_exams_v1',
+  THEME: 'mindbench_theme',
+  ACTIVE_SESSION: 'mindbench_active_session_v1',
+};
+
+export function loadAttempts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ATTEMPTS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveAttempts(attempts) {
+  const tiers = [30, 15, 8, 3];
+  for (const limit of tiers) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.ATTEMPTS,
+        JSON.stringify(attempts.slice(0, limit))
+      );
+      return;
+    } catch {
+      // Retry with fewer full-attempt snapshots if browser quota is tight
+    }
+  }
+}
+
+export function loadCustomExams() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAMS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomExams(customExams) {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.CUSTOM_EXAMS,
+      JSON.stringify(customExams.slice(0, 30))
+    );
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function loadTheme() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch {
+    // Fallback to light
+  }
+  return 'light';
+}
+
+export function saveTheme(theme) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.THEME, theme);
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
+export function loadActiveSession(examId, mode) {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      parsed.examId === examId &&
+      parsed.mode === mode &&
+      Array.isArray(parsed.questions) &&
+      parsed.questions.length > 0
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveSession(sessionData) {
+  try {
+    sessionStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(sessionData));
+  } catch {
+    // Ignore sessionStorage quota issues
+  }
+}
+
+export function clearActiveSession(examId, mode) {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!examId || (parsed?.examId === examId && (!mode || parsed?.mode === mode))) {
+      sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+    }
+  } catch {
+    try {
+      sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+    } catch {
+      // Ignore
+    }
+  }
+}
