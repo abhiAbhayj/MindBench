@@ -25,7 +25,7 @@ import {
   YOUTUBE_CATEGORIES,
 } from '../data/youtubeChannelsData';
 
-const LANGUAGE_FILTERS = ['All', 'English', 'Hindi'];
+const LANGUAGE_FILTERS = ['All', 'English', 'Hindi', 'Kannada'];
 
 export default function YouTubeHubSection({
   customChannels,
@@ -153,7 +153,9 @@ export default function YouTubeHubSection({
         'Personal YouTube channel / playlist saved for video practice.',
       topics: parsedTopics.length > 0 ? parsedTopics : [`${cleanName} Practice`, 'Playlist'],
       practiceSearch:
-        formCategory === 'railways-ssc'
+        formCategory === 'kea-kpsc'
+          ? 'KPSC FDA'
+          : formCategory === 'railways-ssc'
           ? 'RRB'
           : formCategory === 'banking-sbi'
           ? 'SBI'
@@ -313,7 +315,9 @@ export default function YouTubeHubSection({
               >
                 <option value="English">English</option>
                 <option value="Hindi">Hindi</option>
+                <option value="Kannada">Kannada</option>
                 <option value="Hindi + English">Hindi + English</option>
+                <option value="Kannada + English">Kannada + English</option>
               </select>
               <input
                 type="text"
@@ -351,7 +355,7 @@ export default function YouTubeHubSection({
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white sm:text-base">
             <ListVideo className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-            <span>Exam Playlist Packs (RRB, SBI, IBPS, SSC, UPSC &amp; Coding)</span>
+            <span>Exam Playlist Packs (KEA/FDA/SDA, RRB, SBI, SSC, UPSC &amp; Coding)</span>
           </h2>
           <button
             type="button"

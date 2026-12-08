@@ -314,7 +314,10 @@ export function resolveOfficialDomain(exam) {
   if (/\b(mpsc|maharashtra)\b/.test(text)) return 'mpsc.gov.in';
   if (/\b(rpsc|rajasthan)\b/.test(text)) return 'rpsc.rajasthan.gov.in';
   if (/\b(tnpsc)\b/.test(text)) return 'tnpsc.gov.in';
-  if (/\b(kpsc)\b/.test(text)) return 'kpsc.kar.nic.in';
+  if (/\b(kea|village accountant|kptcl|kartet|karnataka)\b/.test(text)) {
+    return 'cetonline.karnataka.gov.in';
+  }
+  if (/\b(kpsc|fda|sda|pdo|kas)\b/.test(text)) return 'kpsc.karnataka.gov.in';
   if (/\b(wbcs)\b/.test(text)) return 'psc.wb.gov.in';
   if (/\b(gate)\b/.test(text)) return 'gate2025.iitr.ac.in';
 

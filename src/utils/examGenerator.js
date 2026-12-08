@@ -265,6 +265,33 @@ const EXAM_PROFILES = [
       'Banking Prelims recruitment test (100 questions in 60 minutes / 1 hour, +1 / -0.25 negative marking) emphasizing Data Interpretation, Quant, Reasoning, and Economy.',
   },
   {
+    id: 'kea-kpsc',
+    keywords: [
+      'kea',
+      'kpsc',
+      'fda',
+      'sda',
+      'pdo',
+      'village accountant',
+      'kptcl',
+      'kartet',
+      'group c',
+      'karnataka',
+    ],
+    patternLabel: 'KEA / KPSC State Role (2 hrs · 100 Qs · -0.25)',
+    category: 'govt',
+    categoryLabel: 'Government Exams',
+    tags: ['KEA / KPSC', '100 Qs · 2 Hours', '+1 / -0.25'],
+    difficulty: 'Medium',
+    defaultQuestionCount: 100,
+    timeLimitMinutes: 120,
+    marksPerQuestion: 1,
+    negativeMarks: 0.25,
+    domainWeights: { 'govt-gk': 6, upsc: 3, quant: 4, reasoning: 4, verbal: 2 },
+    description:
+      'Karnataka KEA & KPSC competitive exam (FDA, SDA, PDO, Village Accountant, Group C): 100 questions in 120 minutes (+1 / -0.25) across General Studies, Mental Ability, Constitution, and Current Affairs.',
+  },
+  {
     id: 'upsc',
     keywords: [
       'upsc',

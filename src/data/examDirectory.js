@@ -177,10 +177,19 @@ const GOVT_POSTS = [
   ...['ISRO Scientist/Engineer SC', 'DRDO CEPTAM STA-B', 'BARC OCES', 'NIC Scientist-B', 'NIELIT Scientific Assistant', 'AAI Junior Executive ATC', 'BEL Probationary Engineer', 'ONGC Graduate Trainee', 'IOCL Graduate Engineer', 'NTPC Executive Trainee', 'BHEL Engineer Trainee', 'SAIL Management Trainee'].map(
     (name) => ({ name, group: 'psu' })
   ),
-  // State PSC, Police & Teaching (34) -> 100 Qs · 120 mins (2 hours) · +1 / -0.25
-  ...['BPSC Combined Prelims', 'Bihar Daroga (SI)', 'Bihar SSC Inter Level', 'UPPSC PCS Prelims', 'UP Police SI', 'UPSSSC PET', 'UP Lekhpal', 'MPSC Rajyaseva', 'Maharashtra Talathi', 'RPSC RAS Prelims', 'Rajasthan Patwari', 'Rajasthan REET', 'WBCS Prelims', 'TNPSC Group 1', 'TNPSC Group 2', 'TNPSC Group 4', 'KPSC KAS', 'APPSC Group 1', 'TSPSC Group 2', 'GPSC Class 1-2', 'OPSC OAS', 'HPSC HCS', 'Haryana CET', 'UKPSC Prelims', 'JPSC Prelims', 'CGPSC Prelims', 'PPSC PCS', 'JKPSC KAS', 'Assam APSC', 'Kerala PSC Degree Level', 'CTET Paper-I', 'KVS PRT/TGT', 'NVS PGT', 'DSSSB General Paper'].map(
-    (name) => ({ name, group: 'state' })
-  ),
+  // State PSC, KEA, KPSC, Police & Teaching (42) -> 100 Qs · 120 mins (2 hours) · +1 / -0.25
+  ...[
+    'KPSC FDA (First Division Assistant)',
+    'KPSC SDA (Second Division Assistant)',
+    'KEA Village Accountant (VA)',
+    'KPSC PDO (Panchayat Dev Officer)',
+    'KEA Group C Non-Technical',
+    'KPTCL AE / JE Recruitment',
+    'Karnataka Police PSI / PC',
+    'KARTET Paper-I & II',
+    'KPSC KAS',
+    'BPSC Combined Prelims', 'Bihar Daroga (SI)', 'Bihar SSC Inter Level', 'UPPSC PCS Prelims', 'UP Police SI', 'UPSSSC PET', 'UP Lekhpal', 'MPSC Rajyaseva', 'Maharashtra Talathi', 'RPSC RAS Prelims', 'Rajasthan Patwari', 'Rajasthan REET', 'WBCS Prelims', 'TNPSC Group 1', 'TNPSC Group 2', 'TNPSC Group 4', 'APPSC Group 1', 'TSPSC Group 2', 'GPSC Class 1-2', 'OPSC OAS', 'HPSC HCS', 'Haryana CET', 'UKPSC Prelims', 'JPSC Prelims', 'CGPSC Prelims', 'PPSC PCS', 'JKPSC KAS', 'Assam APSC', 'Kerala PSC Degree Level', 'CTET Paper-I', 'KVS PRT/TGT', 'NVS PGT', 'DSSSB General Paper',
+  ].map((name) => ({ name, group: 'state' })),
 ];
 
 const GOVT_GROUPS = {
