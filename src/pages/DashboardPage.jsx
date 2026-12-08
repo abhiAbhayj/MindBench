@@ -196,13 +196,13 @@ export default function DashboardPage() {
               </div>
               <div>
                 <span className="inline-flex rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-                  24+ Curated + Add Your Own Links
+                  39+ Govt &amp; Coding Channels + Exam Playlists
                 </span>
                 <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-rose-600 dark:text-white dark:group-hover:text-rose-400">
-                  YouTube Channels &amp; Video Practice Hub
+                  YouTube Channels &amp; Video Playlist Hub
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                  Watch verified coding, aptitude, Banking &amp; RRB channels or save your own playlists.
+                  Find RRB NTPC/ALP, SBI, IBPS, SSC, UPSC &amp; Coding playlists or search &amp; save your own videos.
                 </p>
               </div>
             </div>
@@ -219,13 +219,13 @@ export default function DashboardPage() {
               </div>
               <div>
                 <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  Python · JS · Java · C++ · C · TS · Go · C# · SQL
+                  HackerRank &amp; Codecademy Style · 9 Languages
                 </span>
                 <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                  Beginner Coding Logic Guide
+                  Beginner Coding &amp; Interactive Lab
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                  Learn how to write code, which logic to pick, and why it works — compare languages side-by-side.
+                  Step-by-step logic lessons, fill-in-the-logic blanks, live JS/SQL test judge &amp; side-by-side compare.
                 </p>
               </div>
             </div>

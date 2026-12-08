@@ -91,7 +91,7 @@ export default function ExamCard({ exam }) {
           ))}
           {hasCodeQuestions && (
             <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-              Code Snippets
+              Keyboard IDE + Pseudocode
             </span>
           )}
         </div>

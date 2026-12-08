@@ -59,7 +59,19 @@ export default function ExamInstructionsPage() {
     exam ? exam.marksPerQuestion : 1
   );
   const [negativeMarks, setNegativeMarks] = useState(exam ? exam.negativeMarks : 0);
+  const [questionFormat, setQuestionFormat] = useState(
+    exam?.questionFormat || 'mixed'
+  );
   const [showPatternEditor, setShowPatternEditor] = useState(Boolean(exam?.isCustom));
+
+  const supportsCodingFormat = Boolean(
+    exam &&
+      (exam.category === 'coding' ||
+        exam.domainWeights?.coding ||
+        exam.domainWeights?.sql ||
+        exam.domainWeights?.java ||
+        exam.domainWeights?.web)
+  );
 
   useEffect(() => {
     if (!exam) return;
@@ -67,6 +79,7 @@ export default function ExamInstructionsPage() {
     setTimeLimitMinutes(exam.timeLimitMinutes);
     setMarksPerQuestion(exam.marksPerQuestion);
     setNegativeMarks(exam.negativeMarks);
+    setQuestionFormat(exam.questionFormat || 'mixed');
     setShowPatternEditor(Boolean(exam.isCustom));
   }, [exam]);
 
@@ -102,13 +115,15 @@ export default function ExamInstructionsPage() {
     questionCount !== defaultQCount ||
     timeLimitMinutes !== exam.timeLimitMinutes ||
     marksPerQuestion !== exam.marksPerQuestion ||
-    negativeMarks !== exam.negativeMarks;
+    negativeMarks !== exam.negativeMarks ||
+    questionFormat !== (exam.questionFormat || 'mixed');
 
   const handleResetPattern = () => {
     setQuestionCount(defaultQCount);
     setTimeLimitMinutes(exam.timeLimitMinutes);
     setMarksPerQuestion(exam.marksPerQuestion);
     setNegativeMarks(exam.negativeMarks);
+    setQuestionFormat(exam.questionFormat || 'mixed');
   };
 
   const handleStartTest = () => {
@@ -120,6 +135,7 @@ export default function ExamInstructionsPage() {
         timeLimitMinutes,
         marksPerQuestion,
         negativeMarks,
+        questionFormat,
       });
 
       if (exam.isCustom) {
@@ -236,6 +252,35 @@ export default function ExamInstructionsPage() {
             </div>
           </div>
 
+          {/* Quick 1-click Coding Mode Picker for Coding / Tech Exams */}
+          {supportsCodingFormat && (
+            <div className="mt-5 rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-4 dark:border-indigo-500/30 dark:bg-indigo-950/20">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                Choose Coding Question Style (Keyboard Editor vs Pseudocode MCQ)
+              </p>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                {[
+                  { id: 'mixed', label: 'Mixed: Type Code IDE + Pseudocode MCQs' },
+                  { id: 'coding-only', label: 'Type Code Only (Keyboard IDE · Zero MCQ)' },
+                  { id: 'pseudocode-mcq', label: 'Pseudocode & Output Tracing Only (MCQ)' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setQuestionFormat(opt.id)}
+                    className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-all ${
+                      questionFormat === opt.id
+                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                        : 'border-indigo-200 bg-white text-slate-700 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Toggle & Customize Exam Pattern */}
           <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -341,6 +386,29 @@ export default function ExamInstructionsPage() {
                     ))}
                   </select>
                 </label>
+
+                {supportsCodingFormat && (
+                  <label className="block sm:col-span-2 lg:col-span-4">
+                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                      Coding Question Mode (Keyboard Typing vs Pseudocode MCQ)
+                    </span>
+                    <select
+                      value={questionFormat}
+                      onChange={(e) => setQuestionFormat(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-indigo-500/40 dark:bg-slate-800 dark:text-slate-100"
+                    >
+                      <option value="mixed">
+                        Mixed: Keyboard Coding IDE (Write Code) + Pseudocode Tracing (MCQ)
+                      </option>
+                      <option value="coding-only">
+                        Keyboard Coding Only (Type Code from Keyboard — Zero MCQs)
+                      </option>
+                      <option value="pseudocode-mcq">
+                        Pseudocode &amp; Output Prediction Only (A/B/C/D MCQ)
+                      </option>
+                    </select>
+                  </label>
+                )}
               </div>
             )}
           </div>

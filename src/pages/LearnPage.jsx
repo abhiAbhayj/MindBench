@@ -89,6 +89,18 @@ export default function LearnPage() {
     });
   };
 
+  const handleMarkChallengeSolved = (challengeId) => {
+    setLearnProgress((prev) => {
+      if (prev.solvedChallenges.includes(challengeId)) return prev;
+      const next = {
+        ...prev,
+        solvedChallenges: [challengeId, ...prev.solvedChallenges],
+      };
+      saveLearnProgress(next);
+      return next;
+    });
+  };
+
   const totalChannels = CURATED_YOUTUBE_CHANNELS.length + customChannels.length;
 
   return (
@@ -140,7 +152,7 @@ export default function LearnPage() {
                 }`}
               >
                 <Code2 className="h-4 w-4" />
-                <span>Coding for Beginners (9 Languages)</span>
+                <span>Coding Lab &amp; Guide (HackerRank / Codecademy)</span>
               </button>
             </div>
           </div>
@@ -161,7 +173,9 @@ export default function LearnPage() {
           ) : (
             <CodingBeginnerGuide
               completedLessons={learnProgress.completedLessons}
+              solvedChallenges={learnProgress.solvedChallenges}
               onToggleLessonComplete={handleToggleLessonComplete}
+              onMarkChallengeSolved={handleMarkChallengeSolved}
               onSwitchToVideos={() => handleTabChange('videos')}
             />
           )}

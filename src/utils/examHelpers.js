@@ -1,6 +1,21 @@
+import { CODING_PROBLEM_BANK } from '../data/codingProblemBank.js';
 import { QUESTION_BANK } from '../data/questionBank.js';
 
-const QUESTION_LOOKUP = Object.fromEntries(QUESTION_BANK.map((q) => [q.id, q]));
+const QUESTION_LOOKUP = Object.fromEntries(
+  [...QUESTION_BANK, ...CODING_PROBLEM_BANK].map((q) => [q.id, q])
+);
+
+export function isQuestionAnswered(answerValue) {
+  if (answerValue === undefined || answerValue === null) return false;
+  if (typeof answerValue === 'object') {
+    return Boolean(
+      answerValue.hasEdited &&
+        typeof answerValue.code === 'string' &&
+        answerValue.code.trim().length > 0
+    );
+  }
+  return true;
+}
 
 export function roundScore(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -59,10 +74,18 @@ export function calculateExamResult({
 
   for (const question of exam.questions) {
     const selected = answers[question.id];
-    const isAnswered = selected !== undefined && selected !== null;
+    const answered = isQuestionAnswered(selected);
 
-    if (!isAnswered) {
+    if (!answered) {
       unansweredCount += 1;
+    } else if (question.type === 'coding-problem') {
+      if (selected && typeof selected === 'object' && selected.passed) {
+        correctCount += 1;
+        rawScore += exam.marksPerQuestion;
+      } else {
+        incorrectCount += 1;
+        rawScore -= exam.negativeMarks;
+      }
     } else if (selected === question.correctOptionIndex) {
       correctCount += 1;
       rawScore += exam.marksPerQuestion;
@@ -143,12 +166,16 @@ export function buildQuestionReview(exam, attemptOrAnswers = {}) {
   }
 
   return questions.map((question, index) => {
-    const selectedOptionIndex =
+    const rawAnswer =
       answers[question.id] !== undefined && answers[question.id] !== null
         ? answers[question.id]
         : null;
-    const isAnswered = selectedOptionIndex !== null;
-    const isCorrect = isAnswered && selectedOptionIndex === question.correctOptionIndex;
+    const isAnswered = isQuestionAnswered(rawAnswer);
+
+    const isTypedCoding = question.type === 'coding-problem';
+    const isCorrect = isTypedCoding
+      ? isAnswered && Boolean(rawAnswer?.passed)
+      : isAnswered && rawAnswer === question.correctOptionIndex;
 
     let status = 'unanswered';
     let marksAwarded = 0;
@@ -166,7 +193,8 @@ export function buildQuestionReview(exam, attemptOrAnswers = {}) {
     return {
       index,
       question,
-      selectedOptionIndex,
+      selectedOptionIndex: isTypedCoding ? null : rawAnswer,
+      typedAnswer: isTypedCoding ? rawAnswer : null,
       isAnswered,
       isCorrect,
       status,
@@ -176,7 +204,7 @@ export function buildQuestionReview(exam, attemptOrAnswers = {}) {
 }
 
 export function getQuestionStatus(questionId, answers, markedForReview) {
-  const isAnswered = answers[questionId] !== undefined && answers[questionId] !== null;
+  const isAnswered = isQuestionAnswered(answers[questionId]);
   const isMarked = Boolean(markedForReview[questionId]);
 
   if (isAnswered && isMarked) return 'answered-marked';

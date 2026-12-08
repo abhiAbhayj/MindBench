@@ -14,6 +14,7 @@ import {
   Lightbulb,
   Play,
   Sparkles,
+  Terminal,
   Youtube,
   Zap,
 } from 'lucide-react';
@@ -26,21 +27,26 @@ import {
 } from '../data/codingFoundationsData';
 import { GUIDED_EXERCISES, LOGIC_PLAYBOOK } from '../data/codingLogicPlaybookData';
 import CodeBlock from './CodeBlock';
+import CodingPracticeArena from './CodingPracticeArena';
 
 const SUB_TABS = [
-  { id: 'foundations', label: '1. Start from Zero (Basics)', icon: BookOpen },
-  { id: 'playbook', label: '2. Which Logic & Why?', icon: Compass },
-  { id: 'exercises', label: '3. Guided Practice Problems', icon: Zap },
+  { id: 'arena', label: '1. Practice Lab (Type Code — HackerRank / Codecademy)', icon: Terminal },
+  { id: 'foundations', label: '2. Start from Zero (Basics)', icon: BookOpen },
+  { id: 'playbook', label: '3. Which Logic & Why?', icon: Compass },
+  { id: 'exercises', label: '4. Guided Walkthroughs', icon: Zap },
 ];
 
 export default function CodingBeginnerGuide({
   completedLessons,
+  solvedChallenges = [],
   onToggleLessonComplete,
+  onMarkChallengeSolved,
   onSwitchToVideos,
 }) {
-  const [selectedLang, setSelectedLang] = useState('python');
+  const [selectedLang, setSelectedLang] = useState('javascript');
   const [compareLang, setCompareLang] = useState('');
-  const [activeSubTab, setActiveSubTab] = useState('foundations');
+  const [activeSubTab, setActiveSubTab] = useState('arena');
+  const [sqlSubTab, setSqlSubTab] = useState('arena');
 
   const [selectedFoundationId, setSelectedFoundationId] = useState(
     BEGINNER_FOUNDATIONS[0].id
@@ -193,35 +199,71 @@ export default function CodingBeginnerGuide({
       {/* SQL Track OR General Programming Track */}
       {isSqlMode ? (
         <section className="space-y-6">
-          {/* SQL Query Execution Order Visual */}
-          <div className="rounded-3xl border border-emerald-200/90 bg-white p-5 shadow-soft dark:border-emerald-500/30 dark:bg-slate-900 sm:p-6">
-            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
-              <Database className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <span>Secret to Mastering SQL: The True Execution Order</span>
-            </h3>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-              Even though you type <code className="font-mono font-semibold">SELECT</code> first, the database executes clauses in this exact step-by-step order:
-            </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSqlSubTab('lessons')}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                sqlSubTab === 'lessons'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+              }`}
+            >
+              <Database className="h-4 w-4" />
+              <span>1. SQL Execution Order &amp; Core Lessons</span>
+            </button>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-              {SQL_BEGINNER_TRACK.executionOrder.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950"
-                >
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 font-mono text-xs font-bold text-white">
-                    {item.step}
-                  </span>
-                  <p className="mt-2 font-mono text-xs font-bold text-slate-900 dark:text-white">
-                    {item.clause}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {item.role}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setSqlSubTab('arena')}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                sqlSubTab === 'arena'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+              }`}
+            >
+              <Terminal className="h-4 w-4" />
+              <span>2. Live SQL Workbench (Run Real Queries)</span>
+            </button>
           </div>
+
+          {sqlSubTab === 'arena' ? (
+            <CodingPracticeArena
+              selectedLang="sql"
+              solvedChallenges={solvedChallenges}
+              onMarkChallengeSolved={onMarkChallengeSolved}
+            />
+          ) : (
+            <>
+              {/* SQL Query Execution Order Visual */}
+              <div className="rounded-3xl border border-emerald-200/90 bg-white p-5 shadow-soft dark:border-emerald-500/30 dark:bg-slate-900 sm:p-6">
+                <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                  <Database className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                  <span>Secret to Mastering SQL: The True Execution Order</span>
+                </h3>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+                  Even though you type <code className="font-mono font-semibold">SELECT</code> first, the database executes clauses in this exact step-by-step order:
+                </p>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                  {SQL_BEGINNER_TRACK.executionOrder.map((item) => (
+                    <div
+                      key={item.step}
+                      className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950"
+                    >
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 font-mono text-xs font-bold text-white">
+                        {item.step}
+                      </span>
+                      <p className="mt-2 font-mono text-xs font-bold text-slate-900 dark:text-white">
+                        {item.clause}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                        {item.role}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
           {/* SQL Guided Lessons */}
           <div className="grid gap-6 lg:grid-cols-2">
@@ -286,6 +328,8 @@ export default function CodingBeginnerGuide({
               </article>
             ))}
           </div>
+            </>
+          )}
         </section>
       ) : (
         <section className="space-y-6">
@@ -739,6 +783,15 @@ export default function CodingBeginnerGuide({
                 );
               })}
             </div>
+          )}
+
+          {/* SUB-TAB 3: INTERACTIVE PRACTICE LAB (HACKERRANK / CODECADEMY) */}
+          {activeSubTab === 'arena' && (
+            <CodingPracticeArena
+              selectedLang={selectedLang}
+              solvedChallenges={solvedChallenges}
+              onMarkChallengeSolved={onMarkChallengeSolved}
+            />
           )}
         </section>
       )}

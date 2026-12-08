@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
   ExternalLink,
   Globe,
+  ListVideo,
   Play,
   Plus,
   Search,
@@ -15,8 +16,10 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
+  buildDirectYouTubeSearchUrl,
   buildYouTubeTopicSearchUrl,
   CURATED_YOUTUBE_CHANNELS,
+  EXAM_PLAYLIST_PACKS,
   parseYouTubeInput,
   VIDEO_PRACTICE_TRACKS,
   YOUTUBE_CATEGORIES,
@@ -38,19 +41,29 @@ export default function YouTubeHubSection({
   const [selectedLang, setSelectedLang] = useState('All');
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPackId, setSelectedPackId] = useState(EXAM_PLAYLIST_PACKS[0].id);
 
   // Add-channel form state
   const [showAddForm, setShowAddForm] = useState(false);
   const [formUrl, setFormUrl] = useState('');
   const [formName, setFormName] = useState('');
-  const [formCategory, setFormCategory] = useState('coding-beginners');
-  const [formLanguage, setFormLanguage] = useState('English');
+  const [formCategory, setFormCategory] = useState('railways-ssc');
+  const [formLanguage, setFormLanguage] = useState('Hindi + English');
   const [formNotes, setFormNotes] = useState('');
   const [formTopics, setFormTopics] = useState('');
   const [formError, setFormError] = useState('');
 
   // Inline player modal state for user-added video/playlist links
   const [activeEmbed, setActiveEmbed] = useState(null);
+
+  useEffect(() => {
+    if (!activeEmbed) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveEmbed(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeEmbed]);
 
   const allChannels = useMemo(
     () => [...customChannels, ...CURATED_YOUTUBE_CHANNELS],
@@ -59,6 +72,18 @@ export default function YouTubeHubSection({
 
   const pinnedSet = useMemo(() => new Set(pinnedChannels), [pinnedChannels]);
   const practicedSet = useMemo(() => new Set(practicedChannels), [practicedChannels]);
+
+  const activeExamPack = useMemo(
+    () =>
+      EXAM_PLAYLIST_PACKS.find((p) => p.id === selectedPackId) ||
+      EXAM_PLAYLIST_PACKS[0],
+    [selectedPackId]
+  );
+
+  const packChannels = useMemo(() => {
+    const idSet = new Set(activeExamPack.recommendedChannelIds || []);
+    return allChannels.filter((ch) => idSet.has(ch.id));
+  }, [allChannels, activeExamPack]);
 
   const categoryCounts = useMemo(() => {
     const counts = { all: allChannels.length };
@@ -81,7 +106,7 @@ export default function YouTubeHubSection({
         }
         if (pinnedOnly && !pinnedSet.has(ch.id)) return false;
         if (!q) return true;
-        const hay = `${ch.name} ${ch.handle} ${ch.categoryLabel} ${ch.bestFor} ${(ch.topics || []).join(' ')}`.toLowerCase();
+        const hay = `${ch.name} ${ch.handle} ${ch.categoryLabel} ${ch.bestFor} ${ch.practiceSearch || ''} ${(ch.topics || []).join(' ')}`.toLowerCase();
         return hay.includes(q);
       })
       .sort((a, b) => {
@@ -102,7 +127,9 @@ export default function YouTubeHubSection({
       return;
     }
 
-    const cleanName = formName.trim() || (parsed.handle !== 'Channel' ? parsed.handle : 'My YouTube Resource');
+    const cleanName =
+      formName.trim() ||
+      (parsed.handle !== 'Channel' ? parsed.handle : 'My YouTube Resource');
     const categoryMeta =
       YOUTUBE_CATEGORIES.find((c) => c.id === formCategory) || YOUTUBE_CATEGORIES[1];
 
@@ -126,10 +153,14 @@ export default function YouTubeHubSection({
       bestFor:
         formNotes.trim() ||
         'Personal YouTube channel / playlist saved for video practice on MindBench.',
-      topics: parsedTopics.length > 0 ? parsedTopics : [cleanName + ' Practice', 'Playlist'],
+      topics: parsedTopics.length > 0 ? parsedTopics : [`${cleanName} Practice`, 'Playlist'],
       practiceSearch:
-        formCategory === 'govt-exams'
+        formCategory === 'railways-ssc'
+          ? 'RRB'
+          : formCategory === 'banking-sbi'
           ? 'SBI'
+          : formCategory === 'upsc-psc'
+          ? 'UPSC'
           : formCategory === 'aptitude-placements'
           ? 'Aptitude'
           : 'Coding Basics',
@@ -149,16 +180,16 @@ export default function YouTubeHubSection({
 
   return (
     <div className="space-y-6">
-      {/* Guided Video -> Practice Tracks */}
-      <section className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      {/* Exam-Specific Playlist Finder (RRB, SBI, IBPS, SSC, UPSC, Coding) */}
+      <section className="rounded-3xl border border-rose-200/80 bg-white p-5 shadow-soft dark:border-rose-500/25 dark:bg-slate-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
-              <Tv className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-              <span>Recommended Video Practice Paths</span>
+              <ListVideo className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+              <span>Exam-Specific Playlist Finder (RRB, SBI, SSC, UPSC &amp; Coding)</span>
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-              Watch short concept videos first, then practice timed questions directly on MindBench.
+              Pick your target exam to open curated subject-wise YouTube playlists, top teachers, and matching MindBench timed tests.
             </p>
           </div>
           <button
@@ -193,7 +224,7 @@ export default function YouTubeHubSection({
               </button>
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Paste a channel URL (`youtube.com/@handle`), `@handle`, video link, or playlist link. Video &amp; playlist links can even play right inside MindBench!
+              Paste a channel URL (<code className="font-mono">youtube.com/@handle</code>), <code className="font-mono">@handle</code>, video link, or playlist link. Video &amp; playlist links can even play inline inside MindBench!
             </p>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -208,7 +239,7 @@ export default function YouTubeHubSection({
                     setFormUrl(e.target.value);
                     setFormError('');
                   }}
-                  placeholder="https://www.youtube.com/@takeUforward or video link"
+                  placeholder="https://www.youtube.com/@QuickTricksBySahilSir"
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   required
                 />
@@ -222,7 +253,7 @@ export default function YouTubeHubSection({
                   type="text"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g., My Python Loops Playlist"
+                  placeholder="e.g., RRB NTPC Maths Playlist"
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 />
               </div>
@@ -264,13 +295,13 @@ export default function YouTubeHubSection({
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Study Notes / What This Channel Teaches Best
+                  Study Notes / Exam Target
                 </label>
                 <input
                   type="text"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  placeholder="e.g., Watch 2 videos daily on arrays and recursion before coding test"
+                  placeholder="e.g., Best playlist for SBI Clerk 1-hour simplification & reasoning"
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 />
               </div>
@@ -283,7 +314,7 @@ export default function YouTubeHubSection({
                   type="text"
                   value={formTopics}
                   onChange={(e) => setFormTopics(e.target.value)}
-                  placeholder="Loops, Arrays, Binary Search"
+                  placeholder="RRB NTPC Maths, Science PYQ"
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 />
               </div>
@@ -314,69 +345,149 @@ export default function YouTubeHubSection({
           </form>
         )}
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {VIDEO_PRACTICE_TRACKS.map((track) => (
-            <div
-              key={track.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/70"
-            >
-              <div>
-                <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  {track.badge}
-                </span>
-                <h3 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
-                  {track.title}
+        {/* Exam Selector Pills */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {EXAM_PLAYLIST_PACKS.map((pack) => {
+            const active = pack.id === activeExamPack.id;
+            return (
+              <button
+                key={pack.id}
+                type="button"
+                onClick={() => setSelectedPackId(pack.id)}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                  active
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300 hover:bg-rose-50/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300'
+                }`}
+              >
+                {pack.examLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Exam Playlist Panel */}
+        <div className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/70 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {activeExamPack.examLabel} Playlists
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  {track.subtitle}
-                </p>
+                <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  {activeExamPack.patternBadge}
+                </span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <a
-                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                    track.searchQuery
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
-                >
-                  <Youtube className="h-3.5 w-3.5" />
-                  Watch on YT
-                </a>
-                {track.targetTab === 'coding' ? (
-                  <button
-                    type="button"
-                    onClick={onSwitchToCodingGuide}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-500/40"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Coding Guide
-                  </button>
-                ) : (
-                  <Link
-                    to={`/?q=${encodeURIComponent(track.targetExamSearch)}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-500/40"
-                  >
-                    <Play className="h-3.5 w-3.5" />
-                    Mock Test
-                  </Link>
-                )}
-              </div>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Recommended channels:{' '}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  {packChannels.map((c) => c.name).join(', ')}
+                </strong>
+              </p>
             </div>
-          ))}
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(activeExamPack.category);
+                  setSearchQuery('');
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                Filter Channels Below
+              </button>
+              <Link
+                to={`/?q=${encodeURIComponent(activeExamPack.practiceSearch)}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                <Play className="h-3 w-3 fill-current" />
+                Practice {activeExamPack.examLabel} Mock
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {activeExamPack.playlists.map((pl) => (
+              <a
+                key={pl.label}
+                href={buildDirectYouTubeSearchUrl(pl.query, true)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-rose-300 hover:bg-rose-50/70 hover:text-rose-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+              >
+                <span className="flex items-center gap-2">
+                  <Youtube className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <span>{pl.label}</span>
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-rose-600" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Filter & Search Bar */}
+      {/* Recommended 4 Study Paths */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {VIDEO_PRACTICE_TRACKS.map((track) => (
+          <div
+            key={track.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div>
+              <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                {track.badge}
+              </span>
+              <h3 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
+                {track.title}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {track.subtitle}
+              </p>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href={buildDirectYouTubeSearchUrl(track.searchQuery, true)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300"
+              >
+                <Youtube className="h-3.5 w-3.5" />
+                Playlists
+              </a>
+              {track.targetTab === 'coding' ? (
+                <button
+                  type="button"
+                  onClick={onSwitchToCodingGuide}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-950 dark:text-indigo-300 dark:ring-indigo-500/40"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Coding Lab
+                </button>
+              ) : (
+                <Link
+                  to={`/?q=${encodeURIComponent(track.targetExamSearch)}`}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-950 dark:text-indigo-300 dark:ring-indigo-500/40"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  Mock Test
+                </Link>
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Search Bar + Direct YouTube Video/Playlist Launcher */}
       <section className="space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-lg">
+          <div className="relative flex-1 md:max-w-xl">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search channels or topics: Striver, CodeWithHarry, SQL, SBI, Python..."
+              placeholder="Search any exam video or channel: RRB NTPC, SBI PO 1 hour, Sahil Sir, UPSC CSAT, SQL..."
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-white"
             />
             {searchQuery && (
@@ -425,6 +536,38 @@ export default function YouTubeHubSection({
           </div>
         </div>
 
+        {/* Instant YouTube Direct Video / Playlist Search Bar when user types anything */}
+        {searchQuery.trim().length >= 2 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 dark:border-rose-500/30 dark:bg-rose-950/20">
+            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 sm:text-sm">
+              <Tv className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              <span>
+                Want more videos for <strong>&ldquo;{searchQuery.trim()}&rdquo;</strong> directly on YouTube?
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={buildDirectYouTubeSearchUrl(searchQuery, false)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+              >
+                <Youtube className="h-3.5 w-3.5" />
+                Search Videos on YouTube
+              </a>
+              <a
+                href={buildDirectYouTubeSearchUrl(searchQuery, true)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:bg-slate-900 dark:text-rose-300"
+              >
+                <ListVideo className="h-3.5 w-3.5" />
+                Search Full Playlists
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* Category Tabs */}
         <div className="flex flex-wrap gap-2">
           {YOUTUBE_CATEGORIES.map((cat) => {
@@ -461,10 +604,10 @@ export default function YouTubeHubSection({
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-10 text-center dark:border-slate-700 dark:bg-slate-900/50">
           <Youtube className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
           <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
-            No matching YouTube channels found
+            No saved channels match &ldquo;{searchQuery || selectedCategory}&rdquo;
           </h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Clear filters or click &ldquo;Add Your YouTube Channel / Video&rdquo; to save any link directly.
+            Use the &ldquo;Search Full Playlists&rdquo; button above or click &ldquo;Add Your YouTube Channel / Video&rdquo; to pin your own!
           </p>
         </div>
       ) : (
@@ -560,10 +703,10 @@ export default function YouTubeHubSection({
                     {ch.bestFor}
                   </p>
 
-                  {/* Clickable Topic Practice Links */}
+                  {/* Clickable Topic Playlist Links */}
                   <div className="mt-3.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Click topic to practice video on YouTube:
+                      Open Exam / Topic Playlist on YouTube:
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {(ch.topics || []).map((topic) => (
@@ -622,14 +765,18 @@ export default function YouTubeHubSection({
         </div>
       )}
 
-      {/* Embedded Video / Playlist Modal (for user-pasted videos & playlists) */}
+      {/* Embedded Video / Playlist Modal */}
       {activeEmbed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          onClick={() => setActiveEmbed(null)}
         >
-          <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+          <div
+            className="w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div>
                 <h3 className="text-sm font-bold text-white sm:text-base">

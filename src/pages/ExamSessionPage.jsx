@@ -21,11 +21,13 @@ import QuestionPalette from '../components/QuestionPalette';
 import QuestionView from '../components/QuestionView';
 import ThemeToggle from '../components/ThemeToggle';
 import { useExams } from '../context/useExams';
+import { evaluateTypedQuestionAnswer } from '../utils/codeRunner';
 import { instantiateRandomizedQuestions } from '../utils/examGenerator';
 import {
   calculateExamResult,
   formatTime,
   getQuestionStatus,
+  isQuestionAnswered,
 } from '../utils/examHelpers';
 import {
   clearActiveSession,
@@ -208,7 +210,7 @@ export default function ExamSessionPage() {
   ]);
 
   const finalizeAndSubmit = useCallback(
-    (reason = 'manual') => {
+    async (reason = 'manual') => {
       if (!exam || hasSubmittedRef.current) return;
       hasSubmittedRef.current = true;
       clearActiveSession(exam.id, mode);
@@ -218,9 +220,29 @@ export default function ExamSessionPage() {
           ? exam.timeLimitMinutes * 60
           : elapsedRef.current;
 
+      const finalAnswers = { ...answersRef.current };
+      const questionsList = activeQuestionsRef.current || [];
+
+      for (const q of questionsList) {
+        if (q.type === 'coding-problem') {
+          const ans = finalAnswers[q.id];
+          if (ans && typeof ans === 'object' && ans.hasEdited && !ans.evaluated) {
+            const report = await evaluateTypedQuestionAnswer(q, ans);
+            finalAnswers[q.id] = {
+              ...ans,
+              evaluated: true,
+              passed: Boolean(report.passed),
+              passedCount: report.passedCount,
+              totalCount: report.totalCount,
+              evaluationSummary: report.summary,
+            };
+          }
+        }
+      }
+
       const attempt = calculateExamResult({
-        exam: { ...exam, questions: activeQuestionsRef.current },
-        answers: answersRef.current,
+        exam: { ...exam, questions: questionsList },
+        answers: finalAnswers,
         timeTakenSeconds: timeTaken,
         mode,
         submittedReason: reason,
@@ -373,8 +395,7 @@ export default function ExamSessionPage() {
     navigate('/');
   };
 
-  const hasSelectedOption =
-    answers[currentQuestion.id] !== undefined && answers[currentQuestion.id] !== null;
+  const hasSelectedOption = isQuestionAnswered(answers[currentQuestion.id]);
   const isCurrentMarked = Boolean(markedForReview[currentQuestion.id]);
 
   const goToQuestion = (nextIdx) => {

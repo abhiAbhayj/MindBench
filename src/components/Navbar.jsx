@@ -66,7 +66,7 @@ export default function Navbar() {
             }`}
           >
             <Code2 className="h-4 w-4" />
-            <span>Coding Guide</span>
+            <span>Coding Lab</span>
           </Link>
 
           {isDashboard && (

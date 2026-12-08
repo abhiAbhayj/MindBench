@@ -1,3 +1,4 @@
+import { CODING_PROBLEM_BANK } from '../data/codingProblemBank.js';
 import { QUESTION_BANK } from '../data/questionBank.js';
 import {
   generateProceduralQuestions,
@@ -518,7 +519,7 @@ export function inferWeightsFromExam(exam) {
  */
 export function instantiateRandomizedQuestions(
   exam,
-  { targetCount, excludeIds = [] } = {}
+  { targetCount, excludeIds = [], questionFormat } = {}
 ) {
   const weights = inferWeightsFromExam(exam);
   const count = Math.max(
@@ -529,6 +530,54 @@ export function instantiateRandomizedQuestions(
     )
   );
   const excludeSet = new Set(excludeIds);
+  const formatMode = questionFormat || exam?.questionFormat || 'mixed';
+
+  const involvesCoding = Boolean(
+    exam?.category === 'coding' ||
+      weights.coding ||
+      weights.sql ||
+      weights.java ||
+      weights.web ||
+      (weights.google && /sde|software|developer|coding|oa|engineer/i.test(exam?.title || ''))
+  );
+
+  // Build sorted pool of real keyboard-typed coding problems when exam includes coding/SQL
+  let selectedTypedCoding = [];
+  if (involvesCoding && formatMode !== 'pseudocode-mcq') {
+    const scoredCoding = CODING_PROBLEM_BANK.map((q) => {
+      let score = 0;
+      for (const d of q.domains || []) {
+        if (weights[d]) score += weights[d];
+      }
+      if (weights.sql && q.isSql) score += 8;
+      const unseenBonus = excludeSet.has(q.id) ? -4 : 3;
+      return {
+        question: q,
+        totalScore: score + unseenBonus + Math.random() * 4,
+      };
+    }).sort((a, b) => b.totalScore - a.totalScore);
+
+    if (formatMode === 'coding-only') {
+      const sqlOnly = weights.sql && !weights.coding;
+      const filtered = sqlOnly
+        ? scoredCoding.filter((e) => e.question.isSql)
+        : scoredCoding;
+      return filtered.slice(0, Math.min(count, filtered.length)).map((e) => e.question);
+    }
+
+    const codingQuota = Math.min(
+      CODING_PROBLEM_BANK.length,
+      exam?.category === 'coding'
+        ? Math.max(3, Math.ceil(count * 0.35))
+        : Math.max(2, Math.floor(count * 0.2))
+    );
+    selectedTypedCoding = scoredCoding.slice(0, codingQuota).map((e) => e.question);
+  }
+
+  const remainingForMcq = Math.max(0, count - selectedTypedCoding.length);
+  if (remainingForMcq === 0) {
+    return shuffleArray(selectedTypedCoding);
+  }
 
   const quantLogicWeight =
     (weights.quant || 0) +
@@ -544,7 +593,7 @@ export function instantiateRandomizedQuestions(
   // For larger exams (e.g. 60–100 Qs), blend curated bank + many procedural problems so every slot is unique
   const curatedQuota = Math.min(
     QUESTION_BANK.length,
-    quantLogicWeight > 0 ? Math.max(10, Math.floor(count * 0.45)) : count
+    quantLogicWeight > 0 ? Math.max(10, Math.floor(remainingForMcq * 0.45)) : remainingForMcq
   );
 
   const scoredCurated = QUESTION_BANK.map((q) => {
@@ -571,7 +620,7 @@ export function instantiateRandomizedQuestions(
     .slice(0, curatedQuota)
     .map((entry) => entry.question);
 
-  const remainingNeeded = Math.max(0, count - selectedCurated.length);
+  const remainingNeeded = Math.max(0, remainingForMcq - selectedCurated.length);
   const curatedPrompts = selectedCurated.map((q) => q.question);
   const proceduralQuestions =
     remainingNeeded > 0
@@ -579,21 +628,29 @@ export function instantiateRandomizedQuestions(
       : [];
 
   // Safety fallback if procedural pool exhausted unique variants for ultra-large counts (>120)
-  const totalGenerated = [...proceduralQuestions, ...selectedCurated];
-  if (totalGenerated.length < count) {
+  const mcqPart = [...proceduralQuestions, ...selectedCurated];
+  if (mcqPart.length < remainingForMcq) {
     const pickedIds = new Set(selectedCurated.map((q) => q.id));
-    const seenPrompts = new Set(totalGenerated.map((q) => q.question));
+    const seenPrompts = new Set(mcqPart.map((q) => q.question));
     for (const entry of scoredCurated) {
-      if (totalGenerated.length >= count) break;
+      if (mcqPart.length >= remainingForMcq) break;
       if (!pickedIds.has(entry.question.id) && !seenPrompts.has(entry.question.question)) {
-        totalGenerated.push(entry.question);
+        mcqPart.push(entry.question);
         pickedIds.add(entry.question.id);
         seenPrompts.add(entry.question.question);
       }
     }
   }
 
-  return shuffleArray(totalGenerated).slice(0, count);
+  // Keep keyboard coding problems smoothly interwoven (put 1st coding problem up front on coding exams!)
+  const shuffledMcqs = shuffleArray(mcqPart).slice(0, remainingForMcq);
+  if (selectedTypedCoding.length > 0 && exam?.category === 'coding') {
+    return [
+      selectedTypedCoding[0],
+      ...shuffleArray([...selectedTypedCoding.slice(1), ...shuffledMcqs]),
+    ].slice(0, count);
+  }
+  return shuffleArray([...selectedTypedCoding, ...shuffledMcqs]).slice(0, count);
 }
 
 export function materializeDirectoryExam(entry) {
@@ -754,8 +811,12 @@ export function applyCustomRulesToExam(exam, rules) {
       : exam.marksPerQuestion;
   const negativeMarks =
     rules.negativeMarks !== undefined ? Number(rules.negativeMarks) : exam.negativeMarks;
+  const questionFormat = rules.questionFormat || exam.questionFormat || 'mixed';
 
-  const updatedQuestions = instantiateRandomizedQuestions(exam, { targetCount });
+  const updatedQuestions = instantiateRandomizedQuestions(exam, {
+    targetCount,
+    questionFormat,
+  });
 
   const negText =
     negativeMarks > 0
@@ -771,6 +832,7 @@ export function applyCustomRulesToExam(exam, rules) {
 
   return {
     ...exam,
+    questionFormat,
     questionCount: updatedQuestions.length,
     timeLimitMinutes,
     marksPerQuestion,

@@ -151,6 +151,7 @@ const DEFAULT_LEARN_PROGRESS = {
   pinnedChannels: [],
   practicedChannels: [],
   completedLessons: [],
+  solvedChallenges: [],
 };
 
 export function loadLearnProgress() {
@@ -160,6 +161,7 @@ export function loadLearnProgress() {
     pinnedChannels: Array.isArray(parsed.pinnedChannels) ? parsed.pinnedChannels : [],
     practicedChannels: Array.isArray(parsed.practicedChannels) ? parsed.practicedChannels : [],
     completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+    solvedChallenges: Array.isArray(parsed.solvedChallenges) ? parsed.solvedChallenges : [],
   };
 }
 

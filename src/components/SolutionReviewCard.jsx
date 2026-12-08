@@ -5,7 +5,8 @@ import CodeBlock from './CodeBlock';
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function SolutionReviewCard({ item }) {
-  const { index, question, selectedOptionIndex, status, marksAwarded } = item;
+  const { index, question, selectedOptionIndex, typedAnswer, status, marksAwarded } = item;
+  const isTypedCoding = question.type === 'coding-problem';
 
   const statusConfig = {
     correct: {
@@ -80,63 +81,99 @@ export default function SolutionReviewCard({ item }) {
         )}
       </div>
 
-      {/* Options Comparison */}
-      <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-        {question.options.map((opt, optIdx) => {
-          const isUserChoice = selectedOptionIndex === optIdx;
-          const isCorrect = question.correctOptionIndex === optIdx;
+      {/* Typed Code Comparison OR Option Comparison */}
+      {isTypedCoding ? (
+        <div className="mt-5 grid gap-4 xl:grid-cols-2">
+          <div>
+            <p className="mb-1 text-xs font-bold text-slate-600 dark:text-slate-300">
+              Your Typed Solution{' '}
+              {typedAnswer?.evaluationSummary ? `(${typedAnswer.evaluationSummary})` : ''}
+            </p>
+            <CodeBlock
+              codeSnippet={{
+                language: typedAnswer?.language || question.defaultLanguage || 'javascript',
+                code:
+                  typedAnswer?.hasEdited && typedAnswer?.code
+                    ? typedAnswer.code
+                    : '// Not answered / left at starter template',
+              }}
+            />
+          </div>
 
-          let optionClass =
-            'border-slate-200 bg-slate-50/70 text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300';
-          let badgeClass =
-            'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+          <div>
+            <p className="mb-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              Reference Working Solution
+            </p>
+            <CodeBlock
+              codeSnippet={{
+                language: typedAnswer?.language || question.defaultLanguage || 'javascript',
+                code: question.isSql
+                  ? question.solutionSql
+                  : question.solutionByLang?.[
+                      typedAnswer?.language || question.defaultLanguage || 'javascript'
+                    ] || question.solutionByLang?.javascript,
+              }}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          {(question.options || []).map((opt, optIdx) => {
+            const isUserChoice = selectedOptionIndex === optIdx;
+            const isCorrect = question.correctOptionIndex === optIdx;
 
-          if (isCorrect) {
-            optionClass =
-              'border-emerald-400 bg-emerald-50/90 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-100';
-            badgeClass = 'bg-emerald-600 text-white';
-          } else if (isUserChoice && !isCorrect) {
-            optionClass =
-              'border-rose-400 bg-rose-50/90 text-rose-950 dark:border-rose-500/50 dark:bg-rose-500/15 dark:text-rose-100';
-            badgeClass = 'bg-rose-600 text-white';
-          }
+            let optionClass =
+              'border-slate-200 bg-slate-50/70 text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300';
+            let badgeClass =
+              'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
 
-          return (
-            <div
-              key={optIdx}
-              className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${optionClass}`}
-            >
-              <div className="flex items-start gap-2.5">
-                <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${badgeClass}`}
-                >
-                  {OPTION_LETTERS[optIdx]}
-                </span>
-                <span className="font-medium leading-snug">{opt}</span>
-              </div>
+            if (isCorrect) {
+              optionClass =
+                'border-emerald-400 bg-emerald-50/90 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-100';
+              badgeClass = 'bg-emerald-600 text-white';
+            } else if (isUserChoice && !isCorrect) {
+              optionClass =
+                'border-rose-400 bg-rose-50/90 text-rose-950 dark:border-rose-500/50 dark:bg-rose-500/15 dark:text-rose-100';
+              badgeClass = 'bg-rose-600 text-white';
+            }
 
-              <div className="flex shrink-0 items-center gap-1.5">
-                {isUserChoice && (
+            return (
+              <div
+                key={optIdx}
+                className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${optionClass}`}
+              >
+                <div className="flex items-start gap-2.5">
                   <span
-                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                      isCorrect
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-rose-600 text-white'
-                    }`}
+                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${badgeClass}`}
                   >
-                    Yours
+                    {OPTION_LETTERS[optIdx]}
                   </span>
-                )}
-                {isCorrect && (
-                  <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                    Correct
-                  </span>
-                )}
+                  <span className="font-medium leading-snug">{opt}</span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {isUserChoice && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        isCorrect
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-rose-600 text-white'
+                      }`}
+                    >
+                      Yours
+                    </span>
+                  )}
+                  {isCorrect && (
+                    <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                      Correct
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Step-by-Step Solution & Shortcut */}
       <div className="mt-5 space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-5">

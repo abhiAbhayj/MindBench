@@ -29,8 +29,8 @@ export const CATEGORIES = [
   },
   {
     id: 'coding',
-    label: 'Coding & Technical MCQs',
-    description: 'DSA, SQL, Java, Python, GATE, ISRO & modern Web Dev challenges',
+    label: 'Coding IDE & Technical Prep',
+    description: 'Type real code (JS, Python, Java, C++, SQL) + Pseudocode/output MCQs',
   },
 ];
 
@@ -314,11 +314,11 @@ export const EXAMS_DATA = [
   },
   {
     id: 'dsa-sql-coding-mcq',
-    title: 'DSA, SQL & Full-Stack Coding MCQs',
+    title: 'DSA, SQL & Keyboard Coding Practice',
     category: 'coding',
-    categoryLabel: 'Coding & Technical MCQs',
-    patternLabel: 'Technical Interview Prep (45 mins · 30 Qs)',
-    tags: ['DSA', 'SQL', 'Java', 'Python', 'Web Dev'],
+    categoryLabel: 'Coding IDE & Technical Prep',
+    patternLabel: 'Coding IDE + Pseudocode Pattern (45m · 30 Qs)',
+    tags: ['Type Code IDE', 'Pseudocode MCQ', 'SQL', 'DSA', 'Python / Java'],
     difficulty: 'Medium',
     questionCount: 30,
     timeLimitMinutes: 45,
@@ -326,11 +326,12 @@ export const EXAMS_DATA = [
     negativeMarks: 0.5,
     domainWeights: { coding: 7, sql: 4, web: 4, java: 4, gate: 3 },
     description:
-      'Hands-on technical interview prep: 30 questions in 45 minutes covering JavaScript Event Loop, SQL Window Functions, Python, Java String Pool, and DSA.',
+      'Hands-on technical assessment: write real code & SQL from your keyboard for implementation problems, plus trace pseudocode & complexity questions via MCQ.',
     guidelines: [
-      '30 technical MCQs in 45 minutes (+2.0 marks correct / -0.50 wrong).',
-      'Code blocks show exact syntax—pay close attention to operator precedence, references, and async queues.',
-      'Hints and full step-by-step explanations are unlocked immediately in Practice Mode.',
+      'Coding & SQL implementation tasks open a real Keyboard Code Editor with live test evaluation (not MCQs!).',
+      'Pseudocode output tracing and CS concept theory questions use crisp A/B/C/D MCQs.',
+      'You can switch between Keyboard Coding Only, Pseudocode MCQs Only, or Mixed in the settings below.',
+      'Marking scheme: +2.0 marks per correct answer / -0.50 wrong. Practice Mode reveals hints and full solutions.',
     ],
     questions: pickQuestions([
       'code-1',
