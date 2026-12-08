@@ -1,5 +1,5 @@
-import { Component } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Component, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ExamProvider } from './context/ExamContext';
 import { ThemeProvider } from './context/ThemeContext';
 import DashboardPage from './pages/DashboardPage';
@@ -50,12 +50,24 @@ class AppErrorBoundary extends Component {
   }
 }
 
+function ScrollToTop() {
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname, search, hash]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
       <ThemeProvider>
         <ExamProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/learn" element={<LearnPage />} />
