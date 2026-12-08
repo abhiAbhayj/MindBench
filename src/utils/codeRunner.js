@@ -593,7 +593,15 @@ export function evaluateCompiledLanguageAttempt(userCode, starterCode, validatio
 
 export async function evaluateTypedQuestionAnswer(question, answerObj) {
   if (!question || !answerObj || typeof answerObj !== 'object') {
-    return { evaluated: false, passed: false, summary: 'Not answered' };
+    return {
+      kind: 'message',
+      ok: false,
+      evaluated: false,
+      hasEdited: false,
+      passed: false,
+      checks: [],
+      summary: 'Not answered yet.',
+    };
   }
 
   const language = answerObj.language || question.defaultLanguage || 'javascript';
@@ -601,13 +609,17 @@ export async function evaluateTypedQuestionAnswer(question, answerObj) {
   const starter = question.isSql
     ? (question.starterSql || '').trim()
     : (question.starterByLang?.[language] || '').trim();
+  const hasEdited = code.length > 0 && code !== starter;
 
-  if (!code || code === starter) {
+  if (!code) {
     return {
+      kind: 'message',
+      ok: false,
       evaluated: true,
-      passed: false,
       hasEdited: false,
-      summary: 'No changes made beyond starter template.',
+      passed: false,
+      checks: [],
+      summary: 'Editor is empty — write your solution code before running tests.',
     };
   }
 
@@ -618,13 +630,13 @@ export async function evaluateTypedQuestionAnswer(question, answerObj) {
     return {
       kind: 'sql',
       evaluated: true,
-      hasEdited: true,
+      hasEdited,
       passed: matched,
       ok: res.ok,
       matched,
       error: res.error,
-      columns: res.columns,
-      rows: res.rows,
+      columns: res.columns || [],
+      rows: res.rows || [],
       expectedRows: question.expectedRows || [],
       summary: matched
         ? `SQL matched all ${question.expectedRows?.length || 0} expected rows`
@@ -644,14 +656,14 @@ export async function evaluateTypedQuestionAnswer(question, answerObj) {
     return {
       kind: 'js',
       evaluated: true,
-      hasEdited: true,
+      hasEdited,
       passed: allPassed,
       passedCount,
       totalCount,
       ok: res.ok,
       error: res.error,
-      logs: res.logs,
-      testResults: res.testResults,
+      logs: res.logs || [],
+      testResults: res.testResults || [],
       allPassed,
       summary: res.error
         ? `Error: ${res.error}`
@@ -667,12 +679,12 @@ export async function evaluateTypedQuestionAnswer(question, answerObj) {
   return {
     kind: 'static',
     evaluated: true,
-    hasEdited: true,
+    hasEdited,
     passed: staticRes.ok,
     passedCount: staticRes.passedCount,
     totalCount: staticRes.checks.length,
     ok: staticRes.ok,
-    checks: staticRes.checks,
+    checks: staticRes.checks || [],
     summary: `${staticRes.passedCount}/${staticRes.checks.length} logic checks passed`,
   };
 }

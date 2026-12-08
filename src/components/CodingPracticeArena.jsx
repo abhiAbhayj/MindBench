@@ -131,7 +131,7 @@ export default function CodingPracticeArena({
     setIsRunning(false);
     setRunReport(report);
     if (report.passed) {
-      onMarkChallengeSolved(activeProblemObj.id);
+      onMarkChallengeSolved?.(activeProblemObj.id);
     }
   };
 
@@ -140,7 +140,7 @@ export default function CodingPracticeArena({
     const evals = evaluateGuidedBlanks(activeGuidedConfig.blanks, blankInputs);
     setBlankResults(evals);
     if (evals.length > 0 && evals.every((r) => r.passed)) {
-      onMarkChallengeSolved(activeChallenge.id);
+      onMarkChallengeSolved?.(activeChallenge.id);
     }
   };
 

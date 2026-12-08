@@ -181,7 +181,7 @@ export default function SolutionReviewCard({ item }) {
           Easy Step-by-Step Solution
         </p>
         <ol className="space-y-2">
-          {question.steps.map((step, stepIdx) => (
+          {(question.steps || []).map((step, stepIdx) => (
             <li
               key={stepIdx}
               className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300"

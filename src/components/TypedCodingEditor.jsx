@@ -14,8 +14,9 @@ import {
 } from '../data/codingFoundationsData';
 import { SQL_SANDBOX_TABLES } from '../utils/codeRunner';
 
-export function SqlResultTable({ columns, rows }) {
-  if (!columns || columns.length === 0) return null;
+export function SqlResultTable({ columns = [], rows = [] }) {
+  if (!Array.isArray(columns) || columns.length === 0) return null;
+  const safeRows = Array.isArray(rows) ? rows : [];
   return (
     <div className="mt-3 overflow-x-auto rounded-xl border border-slate-700 bg-slate-950">
       <table className="w-full border-collapse text-left font-mono text-xs">
@@ -29,14 +30,14 @@ export function SqlResultTable({ columns, rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 ? (
+          {safeRows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-3 py-3 text-slate-400">
                 0 rows returned.
               </td>
             </tr>
           ) : (
-            rows.map((row, idx) => (
+            safeRows.map((row, idx) => (
               <tr
                 key={idx}
                 className="border-b border-slate-800/70 text-slate-200 last:border-b-0"
@@ -60,7 +61,7 @@ export function SqlResultTable({ columns, rows }) {
 export default function TypedCodingEditor({
   problem,
   language,
-  code,
+  code = '',
   runReport,
   isRunning = false,
   allowLanguageSwitch = true,
@@ -272,7 +273,12 @@ export default function TypedCodingEditor({
                           Expected: {JSON.stringify(tc.expected)}
                         </p>
                         <p className={tc.passed ? 'text-emerald-300' : 'text-rose-300'}>
-                          Yours: {tc.error ? `Error: ${tc.error}` : JSON.stringify(tc.actual)}
+                          Yours:{' '}
+                          {tc.error
+                            ? `Error: ${tc.error}`
+                            : tc.actual === undefined
+                            ? 'undefined'
+                            : JSON.stringify(tc.actual)}
                         </p>
                       </div>
                     ))}
@@ -297,13 +303,16 @@ export default function TypedCodingEditor({
                   >
                     {runReport.matched
                       ? 'Query Output Matches Expected Result!'
-                      : `Query ran (${runReport.rows.length} rows), expected ${runReport.expectedRows?.length || 0} matching rows.`}
+                      : `Query ran (${(runReport.rows || []).length} rows), expected ${(runReport.expectedRows || []).length} matching rows.`}
                   </div>
-                  <SqlResultTable columns={runReport.columns} rows={runReport.rows} />
+                  <SqlResultTable
+                    columns={runReport.columns || []}
+                    rows={runReport.rows || []}
+                  />
                 </>
               )}
             </div>
-          ) : (
+          ) : runReport.kind === 'static' ? (
             <div className="mt-3 space-y-2">
               <div
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
@@ -313,11 +322,11 @@ export default function TypedCodingEditor({
                 }`}
               >
                 {runReport.ok
-                  ? `Logic Structure Verified (${runReport.passedCount}/${runReport.checks.length})!`
-                  : `Checks passed: ${runReport.passedCount}/${runReport.checks.length} — review suggestions below:`}
+                  ? `Logic Structure Verified (${runReport.passedCount || 0}/${(runReport.checks || []).length})!`
+                  : `Checks passed: ${runReport.passedCount || 0}/${(runReport.checks || []).length} — review suggestions below:`}
               </div>
               <div className="space-y-1.5">
-                {runReport.checks.map((chk, i) => (
+                {(runReport.checks || []).map((chk, i) => (
                   <div
                     key={i}
                     className="flex items-start gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs"
@@ -334,6 +343,10 @@ export default function TypedCodingEditor({
                   </div>
                 ))}
               </div>
+            </div>
+          ) : (
+            <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 font-mono text-xs text-amber-200">
+              {runReport.summary || runReport.error || 'Evaluation completed.'}
             </div>
           )}
         </div>
