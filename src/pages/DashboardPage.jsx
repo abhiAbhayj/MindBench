@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Award,
   CheckCircle2,
   ChevronDown,
+  Code2,
   Filter,
   Layers,
   Search,
@@ -10,7 +12,9 @@ import {
   Sparkles,
   Target,
   X,
+  Youtube,
 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import CustomSearchExamBanner from '../components/CustomSearchExamBanner';
 import ExamCard from '../components/ExamCard';
 import Navbar from '../components/Navbar';
@@ -22,10 +26,21 @@ const PAGE_BATCH_SIZE = 18;
 
 export default function DashboardPage() {
   const { categories, allIndexedExams, dashboardStats } = useExams();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
+
+  useEffect(() => {
+    const paramQ = searchParams.get('q');
+    if (paramQ) {
+      setSelectedCategory('all');
+      setSelectedDifficulty('All');
+      setSearchQuery(paramQ);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     setVisibleCount(PAGE_BATCH_SIZE);
@@ -167,6 +182,55 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Learn & Video Practice Entry Cards */}
+        <section className="mt-6 grid gap-4 md:grid-cols-2">
+          <Link
+            to="/learn?tab=videos"
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-rose-200/80 bg-white p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-card dark:border-rose-500/25 dark:bg-slate-900 sm:p-5"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
+                <Youtube className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="inline-flex rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                  24+ Curated + Add Your Own Links
+                </span>
+                <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-rose-600 dark:text-white dark:group-hover:text-rose-400">
+                  YouTube Channels &amp; Video Practice Hub
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+                  Watch verified coding, aptitude, Banking &amp; RRB channels or save your own playlists.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-rose-600" />
+          </Link>
+
+          <Link
+            to="/learn?tab=coding"
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-card dark:border-indigo-500/25 dark:bg-slate-900 sm:p-5"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+                <Code2 className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  Python · JS · Java · C++ · C · TS · Go · C# · SQL
+                </span>
+                <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                  Beginner Coding Logic Guide
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+                  Learn how to write code, which logic to pick, and why it works — compare languages side-by-side.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-600" />
+          </Link>
         </section>
 
         {/* Category Filters & Search Controls */}

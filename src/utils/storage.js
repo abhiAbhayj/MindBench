@@ -3,6 +3,8 @@ export const STORAGE_KEYS = {
   CUSTOM_EXAMS: 'mindbench_custom_exams_v1',
   THEME: 'mindbench_theme',
   ACTIVE_SESSION: 'mindbench_active_session_v1',
+  CUSTOM_YOUTUBE: 'mindbench_custom_youtube_v1',
+  LEARN_PROGRESS: 'mindbench_learn_progress_v1',
 };
 
 export function loadAttempts() {
@@ -116,5 +118,55 @@ export function clearActiveSession(examId, mode) {
     } catch {
       // Ignore
     }
+  }
+}
+
+function readJsonLocalStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+export function loadCustomYouTubeChannels() {
+  const parsed = readJsonLocalStorage(STORAGE_KEYS.CUSTOM_YOUTUBE, []);
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+export function saveCustomYouTubeChannels(channels) {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.CUSTOM_YOUTUBE,
+      JSON.stringify(channels.slice(0, 50))
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const DEFAULT_LEARN_PROGRESS = {
+  pinnedChannels: [],
+  practicedChannels: [],
+  completedLessons: [],
+};
+
+export function loadLearnProgress() {
+  const parsed = readJsonLocalStorage(STORAGE_KEYS.LEARN_PROGRESS, null);
+  if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_LEARN_PROGRESS };
+  return {
+    pinnedChannels: Array.isArray(parsed.pinnedChannels) ? parsed.pinnedChannels : [],
+    practicedChannels: Array.isArray(parsed.practicedChannels) ? parsed.practicedChannels : [],
+    completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+  };
+}
+
+export function saveLearnProgress(progress) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.LEARN_PROGRESS, JSON.stringify(progress));
+  } catch {
+    // Ignore storage quota errors
   }
 }

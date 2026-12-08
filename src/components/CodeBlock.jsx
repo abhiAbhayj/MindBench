@@ -4,22 +4,49 @@ import { Check, Copy, Terminal } from 'lucide-react';
 const KEYWORDS_BY_LANG = {
   python: new Set([
     'def', 'return', 'if', 'else', 'elif', 'for', 'in', 'while', 'class', 'import',
-    'from', 'not', 'and', 'or', 'None', 'True', 'False', 'print', 'len', 'max', 'range', 'sum',
+    'from', 'not', 'and', 'or', 'None', 'True', 'False', 'print', 'len', 'max', 'min',
+    'range', 'sum', 'set', 'dict', 'list', 'enumerate', 'append', 'break', 'continue',
   ]),
   javascript: new Set([
-    'function', 'const', 'let', 'var', 'return', 'for', 'of', 'if', 'else', 'new',
-    'Infinity', 'Array', 'Math', 'Promise', 'console', 'setTimeout', 'true', 'false', 'null',
+    'function', 'const', 'let', 'var', 'return', 'for', 'of', 'in', 'if', 'else', 'new',
+    'Infinity', 'Array', 'Math', 'Map', 'Set', 'Object', 'Promise', 'console', 'log',
+    'push', 'length', 'true', 'false', 'null', 'undefined', 'break', 'continue',
+  ]),
+  typescript: new Set([
+    'function', 'const', 'let', 'return', 'for', 'of', 'in', 'if', 'else', 'new', 'type',
+    'interface', 'number', 'string', 'boolean', 'void', 'Array', 'Math', 'Map', 'Set',
+    'Record', 'console', 'log', 'push', 'length', 'true', 'false', 'null', 'undefined',
   ]),
   java: new Set([
-    'public', 'class', 'static', 'void', 'main', 'String', 'int', 'new', 'for',
-    'return', 'System', 'out', 'println', 'true', 'false',
+    'public', 'private', 'class', 'static', 'void', 'main', 'String', 'int', 'long',
+    'double', 'boolean', 'char', 'new', 'for', 'while', 'if', 'else', 'return', 'import',
+    'System', 'out', 'println', 'HashMap', 'HashSet', 'ArrayList', 'Arrays', 'Math',
+    'true', 'false', 'null', 'length', 'size',
   ]),
   cpp: new Set([
-    'using', 'namespace', 'std', 'int', 'return', 'main', 'cout', 'void', 'for', 'if', 'else',
+    'using', 'namespace', 'std', 'int', 'long', 'double', 'bool', 'char', 'string',
+    'vector', 'unordered_map', 'unordered_set', 'stack', 'queue', 'auto', 'void',
+    'for', 'while', 'if', 'else', 'return', 'main', 'cout', 'cin', 'endl', 'true', 'false',
+  ]),
+  c: new Set([
+    'int', 'long', 'float', 'double', 'char', 'void', 'struct', 'for', 'while', 'if',
+    'else', 'return', 'main', 'printf', 'scanf', 'sizeof', 'NULL', 'break', 'continue',
+  ]),
+  csharp: new Set([
+    'using', 'System', 'class', 'static', 'void', 'Main', 'int', 'long', 'double', 'bool',
+    'string', 'char', 'var', 'new', 'for', 'foreach', 'in', 'while', 'if', 'else',
+    'return', 'Console', 'WriteLine', 'Dictionary', 'HashSet', 'List', 'Math', 'true', 'false', 'null',
+  ]),
+  go: new Set([
+    'package', 'main', 'import', 'func', 'var', 'const', 'for', 'range', 'if', 'else',
+    'return', 'int', 'string', 'bool', 'make', 'len', 'append', 'map', 'struct', 'fmt',
+    'Println', 'Printf', 'true', 'false', 'nil', 'break', 'continue',
   ]),
   sql: new Set([
     'SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'HAVING', 'ORDER', 'DESC', 'ASC',
-    'AS', 'COUNT', 'OVER', 'RANK', 'DENSE_RANK', 'AND', 'OR',
+    'AS', 'COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'OVER', 'PARTITION', 'RANK', 'DENSE_RANK',
+    'ROW_NUMBER', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'ON', 'AND', 'OR', 'NOT', 'IN',
+    'BETWEEN', 'LIKE', 'LIMIT', 'DISTINCT', 'NULL', 'IS',
   ]),
 };
 
@@ -28,7 +55,12 @@ function tokenizeLine(line, language) {
 
   // Preprocessor or single-line comment check
   const trimmed = line.trim();
-  if (trimmed.startsWith('#include') || trimmed.startsWith('//') || trimmed.startsWith('--') || (language === 'python' && trimmed.startsWith('#'))) {
+  if (
+    trimmed.startsWith('#include') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('--') ||
+    (language === 'python' && trimmed.startsWith('#'))
+  ) {
     const isPreprocessor = trimmed.startsWith('#include');
     return [
       {
@@ -38,7 +70,7 @@ function tokenizeLine(line, language) {
     ];
   }
 
-  const tokenRegex = /('[^']*'|"[^"]*"|\b\d+\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+  const tokenRegex = /('[^']*'|"[^"]*"|`[^`]*`|\b\d+\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
   const parts = [];
   let lastIndex = 0;
   let match;
@@ -50,7 +82,7 @@ function tokenizeLine(line, language) {
     const token = match[0];
     let className = 'text-slate-100';
 
-    if (token.startsWith("'") || token.startsWith('"')) {
+    if (token.startsWith("'") || token.startsWith('"') || token.startsWith('`')) {
       className = 'text-emerald-300';
     } else if (/^\d+$/.test(token)) {
       className = 'text-amber-300';
@@ -72,8 +104,12 @@ function tokenizeLine(line, language) {
 const LANGUAGE_LABELS = {
   python: 'Python',
   javascript: 'JavaScript',
+  typescript: 'TypeScript',
   java: 'Java',
   cpp: 'C++',
+  c: 'C',
+  csharp: 'C#',
+  go: 'Go',
   sql: 'SQL',
 };
 

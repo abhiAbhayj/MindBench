@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import DashboardPage from './pages/DashboardPage';
 import ExamInstructionsPage from './pages/ExamInstructionsPage';
 import ExamSessionPage from './pages/ExamSessionPage';
+import LearnPage from './pages/LearnPage';
 import ResultsPage from './pages/ResultsPage';
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/learn" element={<LearnPage />} />
             <Route path="/exam/:examId/instructions" element={<ExamInstructionsPage />} />
             <Route path="/exam/:examId/session" element={<ExamSessionPage />} />
             <Route path="/results/:attemptId" element={<ResultsPage />} />

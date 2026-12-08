@@ -1,4 +1,4 @@
-import { BookOpenCheck, History, LayoutGrid } from 'lucide-react';
+import { BookOpenCheck, Code2, History, LayoutGrid, Youtube } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useExams } from '../context/useExams';
 import ThemeToggle from './ThemeToggle';
@@ -7,6 +7,10 @@ export default function Navbar() {
   const { dashboardStats } = useExams();
   const location = useLocation();
   const isDashboard = location.pathname === '/';
+  const isLearn = location.pathname === '/learn';
+  const learnTab = new URLSearchParams(location.search).get('tab');
+  const isCodingTab = isLearn && learnTab === 'coding';
+  const isVideosTab = isLearn && !isCodingTab;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
@@ -28,23 +32,47 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-3">
+        <nav className="flex items-center gap-1.5 sm:gap-2.5">
           <Link
             to="/"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
               isDashboard
                 ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
             }`}
           >
             <LayoutGrid className="h-4 w-4" />
-            <span>Dashboard</span>
+            <span className="hidden sm:inline">Exams</span>
+          </Link>
+
+          <Link
+            to="/learn?tab=videos"
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
+              isVideosTab
+                ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            }`}
+          >
+            <Youtube className="h-4 w-4" />
+            <span>Video Prep</span>
+          </Link>
+
+          <Link
+            to="/learn?tab=coding"
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
+              isCodingTab
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            }`}
+          >
+            <Code2 className="h-4 w-4" />
+            <span>Coding Guide</span>
           </Link>
 
           {isDashboard && (
             <a
               href="#recent-activity"
-              className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:inline-flex"
             >
               <History className="h-4 w-4" />
               <span>History</span>
