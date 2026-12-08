@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   Award,
   CheckCircle2,
   ChevronDown,
@@ -112,13 +111,13 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-[1640px] px-4 py-8 sm:px-6 lg:px-8 xl:px-10">
+      <main className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
         {/* Hero Overview Banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-7">
           <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15" />
           <div className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-teal-500/10 blur-3xl dark:bg-teal-500/10" />
 
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -127,14 +126,30 @@ export default function DashboardPage() {
                   Indexed
                 </span>
               </div>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
+              <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
                 Master Government Exams, Placements &amp; Coding Interviews
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                 Search across 250+ global, USA &amp; Indian companies and 105+ central &amp;
-                state government exams with authentic marking schemes, negative marking,
-                and freshly randomized questions on every single attempt.
+                state government exams with authentic marking schemes and randomized questions on every single attempt.
               </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  to="/learn?tab=videos"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                >
+                  <Youtube className="h-4 w-4" />
+                  <span>YouTube Playlists</span>
+                </Link>
+                <Link
+                  to="/learn?tab=coding"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300"
+                >
+                  <Code2 className="h-4 w-4" />
+                  <span>Interactive Coding Lab</span>
+                </Link>
+              </div>
             </div>
 
             {/* Compact Overview Stats */}
@@ -184,57 +199,8 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Learn & Video Practice Entry Cards */}
-        <section className="mt-6 grid gap-4 md:grid-cols-2">
-          <Link
-            to="/learn?tab=videos"
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-rose-200/80 bg-white p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-card dark:border-rose-500/25 dark:bg-slate-900 sm:p-5"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
-                <Youtube className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="inline-flex rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-                  39+ Govt &amp; Coding Channels + Exam Playlists
-                </span>
-                <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-rose-600 dark:text-white dark:group-hover:text-rose-400">
-                  YouTube Channels &amp; Video Playlist Hub
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                  Find RRB NTPC/ALP, SBI, IBPS, SSC, UPSC &amp; Coding playlists or search &amp; save your own videos.
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-rose-600" />
-          </Link>
-
-          <Link
-            to="/learn?tab=coding"
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-card dark:border-indigo-500/25 dark:bg-slate-900 sm:p-5"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-                <Code2 className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  HackerRank &amp; Codecademy Style · 9 Languages
-                </span>
-                <h2 className="mt-1 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                  Beginner Coding &amp; Interactive Lab
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                  Step-by-step logic lessons, fill-in-the-logic blanks, live JS/SQL test judge &amp; side-by-side compare.
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-600" />
-          </Link>
-        </section>
-
         {/* Category Filters & Search Controls */}
-        <section className="mt-8 space-y-4">
+        <section className="mt-6 space-y-3.5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1 md:max-w-xl">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -242,7 +208,7 @@ export default function DashboardPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search 12,000+ exams: Google aptitude, RRB Station Master, BPSC, Deloitte..."
+                placeholder="Search exams: SBI PO, RRB NTPC, Google, Microsoft, SQL..."
                 aria-label="Search any exam"
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
               />
@@ -258,8 +224,8 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 self-start md:self-auto">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <Filter className="h-3.5 w-3.5" />
                 Difficulty:
               </span>
@@ -268,7 +234,7 @@ export default function DashboardPage() {
                   key={diff}
                   type="button"
                   onClick={() => setSelectedDifficulty(diff)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     selectedDifficulty === diff
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                       : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800 dark:hover:bg-slate-800'
@@ -281,9 +247,9 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Search Suggestions */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Popular searches:
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0">
+            <span className="mr-1 shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Popular:
             </span>
             {POPULAR_SEARCH_SUGGESTIONS.map((suggestion) => (
               <button
@@ -294,7 +260,7 @@ export default function DashboardPage() {
                   setSelectedDifficulty('All');
                   setSearchQuery(suggestion);
                 }}
-                className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-300"
+                className="shrink-0 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-300"
               >
                 {suggestion}
               </button>
@@ -302,7 +268,11 @@ export default function DashboardPage() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Exam categories">
+          <div
+            className="flex flex-nowrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0"
+            role="tablist"
+            aria-label="Exam categories"
+          >
             {categories.map((cat) => {
               const isActive = selectedCategory === cat.id;
               return (
@@ -312,7 +282,7 @@ export default function DashboardPage() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
                     isActive
                       ? 'bg-indigo-600 text-white shadow-sm'
                       : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800'

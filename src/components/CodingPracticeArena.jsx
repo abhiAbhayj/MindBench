@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Database,
   HelpCircle,
   Lightbulb,
   Sparkles,
-  Trophy,
   XCircle,
 } from 'lucide-react';
 import { ARENA_CHALLENGES, SQL_ARENA_CHALLENGES } from '../data/codingArenaData';
@@ -158,79 +159,69 @@ export default function CodingPracticeArena({
   const activeItemId = isSql ? activeSqlChallenge.id : activeChallenge.id;
   const setItemId = isSql ? setSelectedSqlId : setSelectedChallengeId;
   const activeDetails = isSql ? activeSqlChallenge : activeChallenge;
+  const activePos = Math.max(
+    0,
+    currentItems.findIndex((i) => i.id === activeItemId)
+  );
 
   return (
-    <div className="space-y-5">
-      {/* Arena Header & XP Tracker */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-soft dark:border-indigo-500/30 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-            <Trophy className="h-5 w-5 text-amber-500" />
-            <span>
-              Interactive Coding Lab ({isSql ? 'Live SQL Judge' : `${langMeta.name} — HackerRank & Codecademy Style`})
-            </span>
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            Type your full code directly from the keyboard in HackerRank IDE mode — or switch to Codecademy Step Fill to practice key logic blanks!
-          </p>
+    <div className="space-y-4">
+      {/* Compact Arena Challenge Selector Bar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <button
+            type="button"
+            disabled={activePos <= 0}
+            onClick={() => setItemId(currentItems[activePos - 1].id)}
+            aria-label="Previous challenge"
+            className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <select
+            value={activeItemId}
+            onChange={(e) => setItemId(e.target.value)}
+            aria-label="Select coding challenge"
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:text-sm"
+          >
+            {currentItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {solvedSet.has(item.id) ? '✓ ' : ''}
+                {item.title} · {item.difficulty} (+{item.points} XP)
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            disabled={activePos >= currentItems.length - 1}
+            onClick={() => setItemId(currentItems[activePos + 1].id)}
+            aria-label="Next challenge"
+            className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl bg-slate-100 px-3.5 py-2 dark:bg-slate-800">
-          <Award className="h-4 w-4 text-amber-500" />
-          <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+        <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl bg-slate-100 px-3.5 py-2 dark:bg-slate-800 sm:justify-end">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <Award className="h-4 w-4 text-amber-500" />
             <span className="font-mono text-indigo-600 dark:text-indigo-400">
-              {earnedXp} / {totalPossibleXp} XP
-            </span>
-            <span className="mx-1.5 text-slate-400">·</span>
-            <span>
-              {solvedChallenges.length}/{ARENA_CHALLENGES.length + SQL_ARENA_CHALLENGES.length} Solved
+              {earnedXp}/{totalPossibleXp} XP
             </span>
           </div>
+          <span className="text-slate-400">·</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {solvedChallenges.length}/{ARENA_CHALLENGES.length + SQL_ARENA_CHALLENGES.length} Solved
+          </span>
         </div>
-      </div>
-
-      {/* Challenge Selector Strip */}
-      <div className="flex flex-wrap gap-2">
-        {currentItems.map((item) => {
-          const active = item.id === activeItemId;
-          const solved = solvedSet.has(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setItemId(item.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
-                active
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : solved
-                  ? 'border border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              {solved && (
-                <CheckCircle2
-                  className={`h-3.5 w-3.5 ${active ? 'text-emerald-200' : 'text-emerald-600'}`}
-                />
-              )}
-              <span>{item.title}</span>
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                  active
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                }`}
-              >
-                +{item.points} XP
-              </span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Split-Pane IDE Workspace */}
-      <div className="grid gap-5 lg:grid-cols-[1fr,1.4fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr),minmax(0,1.45fr)]">
         {/* LEFT PANE: Problem Statement, Sample Cases & Logic Guide */}
-        <section className="flex flex-col gap-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
@@ -349,33 +340,33 @@ export default function CodingPracticeArena({
         </section>
 
         {/* RIGHT PANE: Mode Switcher + HackerRank Keyboard Editor OR Codecademy Step Fill */}
-        <section className="flex flex-col gap-3">
+        <section className="flex min-w-0 flex-col gap-3">
           {!isSql && (
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-soft dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-soft dark:border-slate-800 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setPracticeStyle('hackerRank')}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
                   practiceStyle === 'hackerRank'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                <Code2 className="h-4 w-4" />
-                HackerRank Keyboard Editor (Write Code)
+                <Code2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">HackerRank IDE</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPracticeStyle('codecademy')}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
                   practiceStyle === 'codecademy'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                <Sparkles className="h-4 w-4" />
-                Codecademy Step-by-Step Fill
+                <Sparkles className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">Codecademy Fill</span>
               </button>
             </div>
           )}

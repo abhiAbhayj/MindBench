@@ -531,14 +531,14 @@ export default function ExamSessionPage() {
             onToggleSolution={handleToggleSolution}
           />
 
-          {/* Footer Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Responsive Footer Controls Bar */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 disabled={isFirst}
                 onClick={() => goToQuestion(safeIndex - 1)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:text-sm"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Previous</span>
@@ -546,18 +546,28 @@ export default function ExamSessionPage() {
 
               <button
                 type="button"
+                disabled={isLast}
+                onClick={() => goToQuestion(safeIndex + 1)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 sm:hidden"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
                 disabled={!hasSelectedOption}
                 onClick={handleClearResponse}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 sm:px-3.5 sm:text-sm"
               >
                 <Eraser className="h-4 w-4" />
-                <span>Clear Response</span>
+                <span>Clear</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleToggleMarkForReview}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
                   isCurrentMarked
                     ? 'border-purple-400 bg-purple-50 text-purple-800 dark:border-purple-500/50 dark:bg-purple-500/15 dark:text-purple-200'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-purple-300 hover:bg-purple-50/70 hover:text-purple-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-purple-500/40 dark:hover:bg-purple-500/10 dark:hover:text-purple-300'
@@ -566,13 +576,13 @@ export default function ExamSessionPage() {
                 <Bookmark
                   className={`h-4 w-4 ${isCurrentMarked ? 'fill-current' : ''}`}
                 />
-                <span>{isCurrentMarked ? 'Marked for Review' : 'Mark for Review'}</span>
+                <span>{isCurrentMarked ? 'Marked' : 'Mark Review'}</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
               {/* Inline Quick Scroll Up/Down controls */}
-              <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
+              <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800 sm:flex">
                 <button
                   type="button"
                   onClick={() => scrollPageBy(-400)}
@@ -597,7 +607,7 @@ export default function ExamSessionPage() {
                 type="button"
                 disabled={isLast}
                 onClick={() => goToQuestion(safeIndex + 1)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
+                className="hidden items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 sm:inline-flex"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4" />
@@ -606,7 +616,7 @@ export default function ExamSessionPage() {
               <button
                 type="button"
                 onClick={() => setActiveModal('submit')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:w-auto"
               >
                 <Send className="h-4 w-4" />
                 <span>Submit Exam</span>

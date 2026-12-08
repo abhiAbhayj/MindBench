@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Columns2,
   Compass,
@@ -10,6 +12,7 @@ import {
   Eye,
   EyeOff,
   HelpCircle,
+  Info,
   Layers,
   Lightbulb,
   Play,
@@ -30,10 +33,10 @@ import CodeBlock from './CodeBlock';
 import CodingPracticeArena from './CodingPracticeArena';
 
 const SUB_TABS = [
-  { id: 'arena', label: '1. Practice Lab (Type Code — HackerRank / Codecademy)', icon: Terminal },
-  { id: 'foundations', label: '2. Start from Zero (Basics)', icon: BookOpen },
-  { id: 'playbook', label: '3. Which Logic & Why?', icon: Compass },
-  { id: 'exercises', label: '4. Guided Walkthroughs', icon: Zap },
+  { id: 'arena', label: 'Practice Lab', icon: Terminal },
+  { id: 'foundations', label: 'Basics (From Zero)', icon: BookOpen },
+  { id: 'playbook', label: 'Which Logic & Why?', icon: Compass },
+  { id: 'exercises', label: 'Walkthroughs', icon: Zap },
 ];
 
 export default function CodingBeginnerGuide({
@@ -47,6 +50,7 @@ export default function CodingBeginnerGuide({
   const [compareLang, setCompareLang] = useState('');
   const [activeSubTab, setActiveSubTab] = useState('arena');
   const [sqlSubTab, setSqlSubTab] = useState('arena');
+  const [showLangInfo, setShowLangInfo] = useState(false);
 
   const [selectedFoundationId, setSelectedFoundationId] = useState(
     BEGINNER_FOUNDATIONS[0].id
@@ -91,142 +95,155 @@ export default function CodingBeginnerGuide({
     setRevealedCode((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="space-y-6">
-      {/* Top Language Picker + Compare Controls */}
-      <section className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
-              <Code2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              <span>Choose Your Programming Language</span>
-            </h2>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-              Every concept explains <strong>How to Write</strong>,{' '}
-              <strong>What Logic to Use</strong>, and <strong>Why It Works</strong> in plain English across 9 languages.
-            </p>
+    <div className="space-y-5">
+      {/* Compact Single Control Toolbar (Tabs + Language Selector + Guide Info) */}
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Sub-Tabs (Scrollable single row on mobile) */}
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+            {isSqlMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSqlSubTab('arena')}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                    sqlSubTab === 'arena'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  <Terminal className="h-4 w-4" />
+                  <span>Live SQL Workbench</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSqlSubTab('lessons')}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                    sqlSubTab === 'lessons'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  <Database className="h-4 w-4" />
+                  <span>SQL Execution Guide</span>
+                </button>
+              </>
+            ) : (
+              SUB_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeSubTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveSubTab(tab.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                      active
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })
+            )}
           </div>
 
-          {!isSqlMode && (
-            <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950 lg:self-auto">
-              <Columns2 className="h-4 w-4 text-indigo-500" />
-              <label
-                htmlFor="compare-lang-select"
-                className="text-xs font-semibold text-slate-600 dark:text-slate-300"
-              >
-                Compare Side-by-Side:
-              </label>
+          {/* Language Picker + Optional Compare + Language Guide Toggle */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <Code2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               <select
-                id="compare-lang-select"
-                value={compareLang}
-                onChange={(e) => setCompareLang(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                value={selectedLang}
+                onChange={(e) => {
+                  const nextLang = e.target.value;
+                  setSelectedLang(nextLang);
+                  if (compareLang === nextLang) setCompareLang('');
+                }}
+                aria-label="Choose programming language"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:text-sm"
               >
-                <option value="">Off (Single View)</option>
-                {PROGRAMMING_LANGUAGES.filter(
-                  (l) => GENERAL_LANGUAGE_IDS.includes(l.id) && l.id !== selectedLang
-                ).map((l) => (
-                  <option key={l.id} value={l.id}>
-                    vs {l.name}
+                {PROGRAMMING_LANGUAGES.map((lang) => (
+                  <option key={lang.id} value={lang.id}>
+                    {lang.name} ({lang.fileExt})
                   </option>
                 ))}
               </select>
             </div>
-          )}
-        </div>
 
-        {/* Language Pills */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {PROGRAMMING_LANGUAGES.map((lang) => {
-            const active = selectedLang === lang.id;
-            return (
-              <button
-                key={lang.id}
-                type="button"
-                onClick={() => {
-                  setSelectedLang(lang.id);
-                  if (compareLang === lang.id) setCompareLang('');
-                }}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-indigo-500/40'
-                }`}
-              >
-                <span>{lang.name}</span>
-                <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                    active
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                  }`}
+            {!isSqlMode && activeSubTab !== 'arena' && (
+              <div className="flex items-center gap-1.5">
+                <Columns2 className="h-4 w-4 text-slate-400" />
+                <select
+                  value={compareLang}
+                  onChange={(e) => setCompareLang(e.target.value)}
+                  aria-label="Compare side by side"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
-                  {lang.fileExt}
-                </span>
-              </button>
-            );
-          })}
+                  <option value="">Compare: Off</option>
+                  {PROGRAMMING_LANGUAGES.filter(
+                    (l) => GENERAL_LANGUAGE_IDS.includes(l.id) && l.id !== selectedLang
+                  ).map((l) => (
+                    <option key={l.id} value={l.id}>
+                      vs {l.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowLangInfo((s) => !s)}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <Info className="h-3.5 w-3.5 text-indigo-500" />
+              <span className="hidden sm:inline">{langMeta.name} Tip</span>
+              {showLangInfo ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Language Quick Orientation Banner */}
-        <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/70 md:grid-cols-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              How {langMeta.name} Thinks
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-              {langMeta.mentalModel}
-            </p>
+        {/* Collapsible Language Orientation Strip */}
+        {showLangInfo && (
+          <div className="mt-3 grid gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/70 md:grid-cols-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                How {langMeta.name} Thinks
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                {langMeta.mentalModel}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Why Learn {langMeta.name}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                {langMeta.whyLearn}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                #1 Beginner Tip ({langMeta.bestFor})
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                {langMeta.beginnerTip}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Why Beginners Learn {langMeta.name}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-              {langMeta.whyLearn}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              #1 Beginner Tip ({langMeta.bestFor})
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-              {langMeta.beginnerTip}
-            </p>
-          </div>
-        </div>
+        )}
       </section>
 
       {/* SQL Track OR General Programming Track */}
       {isSqlMode ? (
-        <section className="space-y-6">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setSqlSubTab('lessons')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
-                sqlSubTab === 'lessons'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              <Database className="h-4 w-4" />
-              <span>1. SQL Execution Order &amp; Core Lessons</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSqlSubTab('arena')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
-                sqlSubTab === 'arena'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              <Terminal className="h-4 w-4" />
-              <span>2. Live SQL Workbench (Run Real Queries)</span>
-            </button>
-          </div>
-
+        <section className="space-y-5">
           {sqlSubTab === 'arena' ? (
             <CodingPracticeArena
               selectedLang="sql"
@@ -332,48 +349,26 @@ export default function CodingBeginnerGuide({
           )}
         </section>
       ) : (
-        <section className="space-y-6">
-          {/* Sub-Tab Selector + Progress */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
-              {SUB_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeSubTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveSubTab(tab.id)}
-                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
-                      active
-                        ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
-                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <span>
-                Foundations Completed: {foundationProgressCount}/{BEGINNER_FOUNDATIONS.length}
+        <section className="space-y-5">
+          {activeSubTab === 'foundations' && (
+            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-4 py-2 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+              <span>Zero-to-Hero Coding Basics ({langMeta.name})</span>
+              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {foundationProgressCount}/{BEGINNER_FOUNDATIONS.length} Done
               </span>
             </div>
-          </div>
+          )}
 
           {/* SUB-TAB 1: BEGINNER FOUNDATIONS */}
           {activeSubTab === 'foundations' && (
-            <div className="grid gap-6 lg:grid-cols-[290px,1fr]">
-              {/* Topic Navigation Sidebar */}
-              <aside className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-soft dark:border-slate-800 dark:bg-slate-900 lg:h-fit lg:sticky lg:top-20">
-                <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="grid gap-5 lg:grid-cols-[270px,minmax(0,1fr)]">
+              {/* Topic Navigation Sidebar (Horizontal scroll pills on mobile, vertical list on desktop) */}
+              <aside className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-soft dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-20 lg:h-fit">
+                <p className="hidden px-2 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400 lg:block">
                   Core Building Blocks
                 </p>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+                <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:flex-col lg:overflow-visible lg:pb-0">
                   {BEGINNER_FOUNDATIONS.map((item) => {
                     const active = item.id === activeFoundation.id;
                     const done = completedSet.has(item.id);
@@ -382,7 +377,7 @@ export default function CodingBeginnerGuide({
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedFoundationId(item.id)}
-                        className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors sm:text-sm ${
+                        className={`flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm ${
                           active
                             ? 'bg-indigo-600 text-white shadow-sm'
                             : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -403,7 +398,7 @@ export default function CodingBeginnerGuide({
               </aside>
 
               {/* Active Foundation Lesson */}
-              <article className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+              <article className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
@@ -530,9 +525,9 @@ export default function CodingBeginnerGuide({
 
           {/* SUB-TAB 2: LOGIC PLAYBOOK ("WHICH LOGIC & WHY?") */}
           {activeSubTab === 'playbook' && (
-            <div className="space-y-5">
-              {/* "If your problem asks for..." Quick Chooser */}
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-4">
+              {/* Quick Chooser (Horizontal scroll on mobile, 4-col grid on desktop) */}
+              <div className="flex flex-nowrap gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
                 {LOGIC_PLAYBOOK.map((pattern) => {
                   const active = pattern.id === activePattern.id;
                   return (
@@ -540,7 +535,7 @@ export default function CodingBeginnerGuide({
                       key={pattern.id}
                       type="button"
                       onClick={() => setSelectedPlaybookId(pattern.id)}
-                      className={`rounded-2xl border p-3.5 text-left transition-all ${
+                      className={`w-60 shrink-0 rounded-2xl border p-3.5 text-left transition-all sm:w-auto ${
                         active
                           ? 'border-indigo-500 bg-indigo-50/80 shadow-sm dark:border-indigo-400 dark:bg-indigo-500/15'
                           : 'border-slate-200 bg-white hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-900'
@@ -561,7 +556,7 @@ export default function CodingBeginnerGuide({
               </div>
 
               {/* Active Pattern Deep-Dive */}
-              <article className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+              <article className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
