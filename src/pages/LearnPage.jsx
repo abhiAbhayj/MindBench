@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Code2, Youtube } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import CodingBeginnerGuide from '../components/CodingBeginnerGuide';
+import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import YouTubeHubSection from '../components/YouTubeHubSection';
 import { CURATED_YOUTUBE_CHANNELS } from '../data/youtubeChannelsData';
@@ -104,10 +105,10 @@ export default function LearnPage() {
   const totalChannels = CURATED_YOUTUBE_CHANNELS.length + customChannels.length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-[1640px] px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10">
+      <main className="mx-auto w-full max-w-[1640px] flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10">
         {/* Clean Compact Workspace Header */}
         <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="min-w-0">
@@ -176,6 +177,8 @@ export default function LearnPage() {
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

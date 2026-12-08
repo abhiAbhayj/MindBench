@@ -15,7 +15,7 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   buildDirectYouTubeSearchUrl,
   buildYouTubeTopicSearchUrl,
@@ -36,7 +36,17 @@ export default function YouTubeHubSection({
   onTogglePin,
   onTogglePracticed,
 }) {
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get('cat') || 'all'
+  );
+
+  useEffect(() => {
+    const paramCat = searchParams.get('cat');
+    if (paramCat) {
+      setSelectedCategory(paramCat);
+    }
+  }, [searchParams]);
   const [selectedLang, setSelectedLang] = useState('All');
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');

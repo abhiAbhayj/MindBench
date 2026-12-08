@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -21,7 +21,7 @@ import {
   Youtube,
   Zap,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   BEGINNER_FOUNDATIONS,
   GENERAL_LANGUAGE_IDS,
@@ -46,11 +46,21 @@ export default function CodingBeginnerGuide({
   onMarkChallengeSolved,
   onSwitchToVideos,
 }) {
+  const [searchParams] = useSearchParams();
   const [selectedLang, setSelectedLang] = useState('javascript');
   const [compareLang, setCompareLang] = useState('');
-  const [activeSubTab, setActiveSubTab] = useState('arena');
+  const [activeSubTab, setActiveSubTab] = useState(
+    searchParams.get('sub') || 'arena'
+  );
   const [sqlSubTab, setSqlSubTab] = useState('arena');
   const [showLangInfo, setShowLangInfo] = useState(false);
+
+  useEffect(() => {
+    const paramSub = searchParams.get('sub');
+    if (paramSub && ['arena', 'foundations', 'playbook', 'exercises'].includes(paramSub)) {
+      setActiveSubTab(paramSub);
+    }
+  }, [searchParams]);
 
   const [selectedFoundationId, setSelectedFoundationId] = useState(
     BEGINNER_FOUNDATIONS[0].id

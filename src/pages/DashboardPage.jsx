@@ -16,6 +16,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import CustomSearchExamBanner from '../components/CustomSearchExamBanner';
 import ExamCard from '../components/ExamCard';
+import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import RecentActivitySection from '../components/RecentActivitySection';
 import { useExams } from '../context/useExams';
@@ -27,17 +28,25 @@ export default function DashboardPage() {
   const { categories, allIndexedExams, dashboardStats } = useExams();
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const initialCat = searchParams.get('cat') || 'all';
+  const [selectedCategory, setSelectedCategory] = useState(initialCat);
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
 
   useEffect(() => {
     const paramQ = searchParams.get('q');
+    const paramCat = searchParams.get('cat');
     if (paramQ) {
       setSelectedCategory('all');
       setSelectedDifficulty('All');
       setSearchQuery(paramQ);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (paramCat) {
+      setSelectedCategory(paramCat);
+      setSelectedDifficulty('All');
+      setSearchQuery('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [searchParams]);
 
@@ -108,10 +117,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+      <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-5 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
         {/* Hero Overview Banner */}
         <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-7">
           <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15" />
@@ -388,6 +397,8 @@ export default function DashboardPage() {
         {/* Recent Activity & Best Scores */}
         <RecentActivitySection />
       </main>
+
+      <Footer />
     </div>
   );
 }

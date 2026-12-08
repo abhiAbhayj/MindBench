@@ -1,6 +1,16 @@
-import { BookOpenCheck, Code2, History, LayoutGrid, Youtube } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  Code2,
+  History,
+  LayoutGrid,
+  Menu,
+  X,
+  Youtube,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useExams } from '../context/useExams';
+import { HEADER_MENU_GROUPS } from '../data/navigationLinks';
 import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
@@ -12,29 +22,62 @@ export default function Navbar() {
   const isCodingTab = isLearn && learnTab === 'coding';
   const isVideosTab = isLearn && !isCodingTab;
 
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuContainerRef = useRef(null);
+
+  // Close menu on navigation
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  // Close menu on outside click or Escape key
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const handleOutside = (e) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
+    <header
+      ref={menuContainerRef}
+      className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90"
+    >
       {/* Main Header Row */}
       <div className="mx-auto flex h-14 w-full max-w-[1640px] items-center justify-between px-4 sm:h-16 sm:px-6 lg:px-8 xl:px-10">
         <Link
           to="/"
           className="group flex min-w-0 items-center gap-2.5 focus:outline-none"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm transition-transform group-hover:scale-105 sm:h-9 sm:w-9">
-            <BookOpenCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              MindBench
+          <img
+            src="/mindbench-icon.png"
+            alt="MindBench Logo"
+            className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-slate-200/90 transition-transform group-hover:scale-105 dark:ring-slate-700 sm:h-10 sm:w-10"
+          />
+          <div className="flex flex-col leading-none">
+            <span className="text-base font-extrabold tracking-tight sm:text-lg">
+              <span className="text-slate-900 dark:text-white">Mind</span>
+              <span className="text-blue-600 dark:text-blue-400">Bench</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
-              Exam &amp; Coding Prep
+            <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:block">
+              Exam &amp; Interview Prep
             </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-2 md:flex">
+        {/* Desktop Navigation + Header Menu Dropdown */}
+        <nav className="hidden items-center gap-1.5 md:flex lg:gap-2">
           <Link
             to="/"
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
@@ -71,6 +114,26 @@ export default function Navbar() {
             <span>Coding Lab</span>
           </Link>
 
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-expanded={isMenuOpen}
+            aria-label="Open quick navigation menu"
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
+              isMenuOpen
+                ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Menu className="h-4 w-4" />
+            <span>Menu</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${
+                isMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
           {isDashboard && (
             <a
               href="#recent-activity"
@@ -98,18 +161,58 @@ export default function Navbar() {
           <ThemeToggle />
         </nav>
 
-        {/* Mobile Right Controls */}
+        {/* Mobile Right Controls (Theme + Menu Button) */}
         <div className="flex items-center gap-2 md:hidden">
           {dashboardStats.totalAttempts > 0 && (
             <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {dashboardStats.averageAccuracy}% avg
+              {dashboardStats.averageAccuracy}%
             </span>
           )}
           <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-expanded={isMenuOpen}
+            aria-label="Toggle navigation menu"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {isMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span>Menu</span>
+          </button>
         </div>
       </div>
 
-      {/* Clean Mobile 3-Column Sub-Bar (Never Crowds or Overflows) */}
+      {/* Expandable Header Menu Drawer (Desktop Mega Dropdown & Mobile Drawer) */}
+      {isMenuOpen && (
+        <div className="border-t border-slate-200/80 bg-white/95 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95">
+          <div className="mx-auto max-w-[1640px] px-4 py-5 sm:px-6 lg:px-8 xl:px-10">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {HEADER_MENU_GROUPS.map((group) => (
+                <div key={group.id}>
+                  <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    {group.title}
+                  </p>
+                  <ul className="mt-2 space-y-1">
+                    {group.links.map((item) => (
+                      <li key={item.to + item.label}>
+                        <Link
+                          to={item.to}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-indigo-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clean Mobile 3-Tab Quick Bar */}
       <nav
         aria-label="Mobile Navigation"
         className="grid grid-cols-3 border-t border-slate-200/70 bg-slate-50/90 px-2 py-1.5 dark:border-slate-800/70 dark:bg-slate-900/90 md:hidden"
