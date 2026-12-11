@@ -6,6 +6,7 @@ import {
   Clock,
   FileQuestion,
   Infinity as InfinityIcon,
+  MessageSquareQuote,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -19,6 +20,7 @@ import ExamLogo from '../components/ExamLogo';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import { useExams } from '../context/useExams';
+import { findMatchingCompanySlug } from '../data/companyInterviewsData';
 import { applyCustomRulesToExam } from '../utils/examGenerator';
 import {
   formatScoreValue,
@@ -111,6 +113,10 @@ export default function ExamInstructionsPage() {
   const bestResult = getBestResultForExam(exam.id);
   const previousAttempts = getExamAttempts(exam.id);
   const maxScore = questionCount * marksPerQuestion;
+  const matchedInterviewSlug =
+    exam.category === 'placement' || exam.org
+      ? findMatchingCompanySlug(exam.org || exam.title)
+      : null;
 
   const isModified =
     questionCount !== defaultQCount ||
@@ -209,6 +215,24 @@ export default function ExamInstructionsPage() {
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
             {exam.description}
           </p>
+
+          {matchedInterviewSlug && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/90 bg-emerald-50/60 px-4 py-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <MessageSquareQuote className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <p className="text-xs font-medium text-emerald-900 dark:text-emerald-200 sm:text-sm">
+                  Preparing for the actual interview rounds? Read real HR, Technical &amp;
+                  Behavioral Q&amp;As with winning candidate replies.
+                </p>
+              </div>
+              <Link
+                to={`/interviews?company=${encodeURIComponent(matchedInterviewSlug)}`}
+                className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+              >
+                View Company Interview Q&amp;As
+              </Link>
+            </div>
+          )}
 
           {/* Key Parameters Grid */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

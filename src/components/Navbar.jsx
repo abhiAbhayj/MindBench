@@ -5,6 +5,7 @@ import {
   History,
   LayoutGrid,
   Menu,
+  MessageSquareQuote,
   X,
   Youtube,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ export default function Navbar() {
   const { dashboardStats } = useExams();
   const location = useLocation();
   const isDashboard = location.pathname === '/';
+  const isInterviews = location.pathname === '/interviews';
   const isLearn = location.pathname === '/learn';
   const learnTab = new URLSearchParams(location.search).get('tab');
   const isCodingTab = isLearn && learnTab === 'coding';
@@ -97,6 +99,18 @@ export default function Navbar() {
           >
             <LayoutGrid className="h-4 w-4" />
             <span>Exams</span>
+          </Link>
+
+          <Link
+            to="/interviews"
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              isInterviews
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            }`}
+          >
+            <MessageSquareQuote className="h-4 w-4" />
+            <span>Interviews</span>
           </Link>
 
           <Link
@@ -191,45 +205,57 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Clean Mobile 3-Tab Quick Bar */}
+      {/* Clean Mobile 4-Tab Quick Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="grid grid-cols-3 border-t border-slate-200/70 bg-slate-50/90 px-2 py-1.5 dark:border-slate-800/70 dark:bg-slate-900/90 md:hidden"
+        className="grid grid-cols-4 border-t border-slate-200/70 bg-slate-50/90 px-1.5 py-1.5 dark:border-slate-800/70 dark:bg-slate-900/90 md:hidden"
       >
         <Link
           to="/"
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
             isDashboard
               ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300'
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          <LayoutGrid className="h-3.5 w-3.5" />
-          <span>Exams</span>
+          <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Exams</span>
+        </Link>
+
+        <Link
+          to="/interviews"
+          className={`flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+            isInterviews
+              ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-800 dark:text-emerald-300'
+              : 'text-slate-600 dark:text-slate-400'
+          }`}
+        >
+          <MessageSquareQuote className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Interviews</span>
         </Link>
 
         <Link
           to="/learn?tab=videos"
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
             isVideosTab
               ? 'bg-white text-rose-700 shadow-sm dark:bg-slate-800 dark:text-rose-300'
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          <Youtube className="h-3.5 w-3.5" />
-          <span>Video Prep</span>
+          <Youtube className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Videos</span>
         </Link>
 
         <Link
           to="/learn?tab=coding"
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
             isCodingTab
               ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300'
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          <Code2 className="h-3.5 w-3.5" />
-          <span>Coding Lab</span>
+          <Code2 className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Coding</span>
         </Link>
       </nav>
 
@@ -255,7 +281,7 @@ export default function Navbar() {
               </button>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {HEADER_MENU_GROUPS.map((group) => (
                 <div key={group.id}>
                   <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">

@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import DashboardPage from './pages/DashboardPage';
 import ExamInstructionsPage from './pages/ExamInstructionsPage';
 import ExamSessionPage from './pages/ExamSessionPage';
+import InterviewsPage from './pages/InterviewsPage';
 import LearnPage from './pages/LearnPage';
 import ResultsPage from './pages/ResultsPage';
 
@@ -70,6 +71,7 @@ export default function App() {
             <ScrollToTop />
             <Routes>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/interviews" element={<InterviewsPage />} />
               <Route path="/learn" element={<LearnPage />} />
               <Route path="/exam/:examId/instructions" element={<ExamInstructionsPage />} />
               <Route path="/exam/:examId/session" element={<ExamSessionPage />} />

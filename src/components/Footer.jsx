@@ -38,6 +38,12 @@ export default function Footer() {
                 All Mock Exams
               </Link>
               <Link
+                to="/interviews"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+              >
+                Company Interviews
+              </Link>
+              <Link
                 to="/learn"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
               >
@@ -48,7 +54,7 @@ export default function Footer() {
           </div>
 
           {/* Quick Links Columns */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-8 xl:grid-cols-4">
             {FOOTER_QUICK_COLUMNS.map((column) => (
               <div key={column.id} className="min-w-0">
                 <h3 className="text-xs font-bold tracking-wider text-slate-900 uppercase dark:text-white">

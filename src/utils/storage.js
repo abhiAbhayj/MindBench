@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   ACTIVE_SESSION: 'mindbench_active_session_v1',
   CUSTOM_YOUTUBE: 'mindbench_custom_youtube_v1',
   LEARN_PROGRESS: 'mindbench_learn_progress_v1',
+  INTERVIEW_PROGRESS: 'mindbench_interview_progress_v1',
 };
 
 export function loadAttempts() {
@@ -168,6 +169,37 @@ export function loadLearnProgress() {
 export function saveLearnProgress(progress) {
   try {
     localStorage.setItem(STORAGE_KEYS.LEARN_PROGRESS, JSON.stringify(progress));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const DEFAULT_INTERVIEW_PROGRESS = {
+  bookmarkedCompanies: [],
+  reviewedQuestions: [],
+  userNotes: {},
+};
+
+export function loadInterviewProgress() {
+  const parsed = readJsonLocalStorage(STORAGE_KEYS.INTERVIEW_PROGRESS, null);
+  if (!parsed || typeof parsed !== 'object') {
+    return { ...DEFAULT_INTERVIEW_PROGRESS };
+  }
+  return {
+    bookmarkedCompanies: Array.isArray(parsed.bookmarkedCompanies)
+      ? parsed.bookmarkedCompanies
+      : [],
+    reviewedQuestions: Array.isArray(parsed.reviewedQuestions)
+      ? parsed.reviewedQuestions
+      : [],
+    userNotes:
+      parsed.userNotes && typeof parsed.userNotes === 'object' ? parsed.userNotes : {},
+  };
+}
+
+export function saveInterviewProgress(progress) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.INTERVIEW_PROGRESS, JSON.stringify(progress));
   } catch {
     // Ignore storage quota errors
   }

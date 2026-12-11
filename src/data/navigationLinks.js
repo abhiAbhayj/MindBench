@@ -22,6 +22,17 @@ export const HEADER_MENU_GROUPS = [
     ],
   },
   {
+    id: 'interviews',
+    title: 'Company Interviews (Q&A)',
+    links: [
+      { label: 'All 255 Company Interviews', to: '/interviews' },
+      { label: 'Google, Amazon & Meta Rounds', to: '/interviews?company=google' },
+      { label: 'TCS, Infosys & Wipro HR + Tech', to: '/interviews?company=tcs' },
+      { label: 'Robosoft, Winman & Zoho Prep', to: '/interviews?company=robosoft-technologies' },
+      { label: 'HR Questions & Replies Guide', to: '/interviews?round=hr' },
+    ],
+  },
+  {
     id: 'learn',
     title: 'Video & Coding Lab',
     links: [

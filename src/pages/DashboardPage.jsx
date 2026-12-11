@@ -6,6 +6,7 @@ import {
   Code2,
   Filter,
   Layers,
+  MessageSquareQuote,
   Search,
   Shuffle,
   Sparkles,
@@ -144,6 +145,13 @@ export default function DashboardPage() {
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  to="/interviews"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                >
+                  <MessageSquareQuote className="h-4 w-4" />
+                  <span>Company Interviews &amp; Replies</span>
+                </Link>
                 <Link
                   to="/learn?tab=videos"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
